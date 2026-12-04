@@ -1,247 +1,187 @@
-import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Bot, User } from 'lucide-react';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { FunctionsHttpError } from '@supabase/supabase-js';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUp, RotateCcw, Sparkles, X } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { cn } from '../lib/styles';
+import { useUI } from '../contexts/UIContext';
+import { IconButton } from './ui';
 
-export const AIChatbot = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>([
-    {
-      role: 'assistant',
-      content: 'Hello! I\'m your AI healthcare assistant. How can I help you today? You can ask me about general health information, symptoms, or how to use DocNear.',
-    },
-  ]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const chatRef = useRef<any>(null);
+type Message = { role: 'user' | 'assistant'; content: string };
 
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+const GREETING: Message = {
+  role: 'assistant',
+  content: "Hi, I'm the DocNear assistant. I can share general health information, help you choose the right kind of doctor, or explain how booking works.",
+};
 
-  // Initialize chat session
-  const initializeChat = () => {
-    if (!apiKey || chatRef.current) return;
-    
+const SUGGESTIONS = ['Which specialist should I see for back pain?', 'How does booking work?', 'What is the visit code for?'];
+
+async function extractError(error: unknown): Promise<string> {
+  if (error instanceof FunctionsHttpError) {
     try {
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-      
-      const systemInstruction = `You are a helpful AI healthcare assistant for DocNear, a doctor appointment booking platform. 
-Provide general health information and guidance, but always remind users that you are not a substitute for professional medical advice.
-Be friendly, concise, and helpful. You can answer questions about:
-- General health and wellness
-- How to use DocNear features
-- When to see a doctor
-- General health tips
-
-Always recommend consulting with a healthcare professional for serious concerns. Keep responses concise and easy to understand.`;
-
-      chatRef.current = model.startChat({
-        history: [],
-        generationConfig: {
-          maxOutputTokens: 500,
-          temperature: 0.7,
-        },
-        systemInstruction,
-      });
-    } catch (error) {
-      console.error('Error initializing chat:', error);
+      const body = await error.context.json();
+      if (body?.error) return String(body.error);
+    } catch {
+      /* ignore */
     }
-  };
+  }
+  return 'The assistant is unavailable right now. Please try again later.';
+}
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+/** Right-hand assistant panel (⌘J). */
+export function AIChatbot() {
+  const { assistantOpen: open, setAssistantOpen: setOpen } = useUI();
+  const [messages, setMessages] = useState<Message[]>([GREETING]);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, sending, open]);
 
   useEffect(() => {
-    if (isOpen && inputRef.current) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    }
-  }, [isOpen]);
+    if (!open) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 200);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, setOpen]);
 
-  const sendMessage = async () => {
-    if (!input.trim() || isLoading) return;
-
-    const userMessage = input.trim();
-    setInput('');
-    setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
-
-    if (!apiKey) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: 'API key is not configured. Please contact support.',
-        },
-      ]);
+  const send = async (text: string) => {
+    const content = text.trim();
+    if (!content || sending) return;
+    if (content.length > 2000) {
+      setMessages((m) => [...m, { role: 'assistant', content: 'Please keep messages under 2000 characters.' }]);
       return;
     }
-
-    setIsLoading(true);
-
+    const next = [...messages, { role: 'user' as const, content }];
+    setMessages(next);
+    setInput('');
+    setSending(true);
     try {
-      // Initialize chat if not already done
-      if (!chatRef.current) {
-        initializeChat();
-      }
-
-      if (!chatRef.current) {
-        throw new Error('Failed to initialize chat');
-      }
-
-      const result = await chatRef.current.sendMessage(userMessage);
-      const response = await result.response;
-      const text = response.text();
-
-      setMessages((prev) => [...prev, { role: 'assistant', content: text }]);
-    } catch (error: any) {
-      console.error('Error calling Gemini API:', error);
-      let errorMessage = 'Sorry, I encountered an error. Please try again later.';
-      
-      if (error.message?.includes('API_KEY_INVALID')) {
-        errorMessage = 'API key is invalid. Please check your configuration.';
-      } else if (error.message?.includes('QUOTA')) {
-        errorMessage = 'API quota exceeded. Please try again later.';
-      }
-      
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: errorMessage,
-        },
-      ]);
+      const history = next.filter((m) => m !== GREETING).slice(-20);
+      const { data, error } = await supabase.functions.invoke<{ reply?: string; error?: string }>('ai-chat', { body: { messages: history } });
+      if (error) throw error;
+      const reply = data?.reply?.trim() || data?.error || 'Sorry, I could not answer that.';
+      setMessages((m) => [...m, { role: 'assistant', content: reply }]);
+    } catch (err) {
+      const msg = await extractError(err);
+      setMessages((m) => [...m, { role: 'assistant', content: msg }]);
     } finally {
-      setIsLoading(false);
+      setSending(false);
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void send(input);
   };
 
   return (
-    <>
-      {/* Chat Button */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 w-14 h-14 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 group animate-float hover:animate-none relative"
-          aria-label="Open AI Chatbot"
+    <AnimatePresence>
+      {open && (
+        <motion.section
+          initial={{ x: '100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: '100%' }}
+          transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+          className="fixed inset-y-0 right-0 z-[60] flex w-full flex-col border-l border-line bg-panel shadow-pop sm:w-[400px]"
+          aria-label="Health assistant"
         >
-          <MessageCircle className="w-6 h-6 group-hover:scale-110 transition-transform duration-200" />
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-ping"></span>
-        </button>
-      )}
-
-      {/* Chat Window */}
-      {isOpen && (
-        <div className="fixed bottom-6 right-6 w-96 h-[600px] bg-white rounded-2xl shadow-2xl flex flex-col z-50 border border-gray-200 animate-slide-up">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Bot className="w-5 h-5 animate-bounce" style={{ animationDuration: '2s' }} />
-              <h3 className="font-semibold text-lg">AI Health Assistant</h3>
-            </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="hover:bg-blue-700 rounded-full p-1 transition-all duration-200 hover:rotate-90"
-              aria-label="Close Chat"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
-            {messages.map((message, index) => (
-              <div
-                key={index}
-                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-slide`}
-                style={{
-                  animationDelay: `${Math.min(index * 0.03, 0.3)}s`,
-                }}
-              >
-                <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-2 shadow-sm transition-all duration-200 hover:shadow-md ${
-                    message.role === 'user'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-white text-gray-800 border border-gray-200'
-                  }`}
-                >
-                  <div className="flex items-start space-x-2">
-                    {message.role === 'assistant' && (
-                      <Bot className="w-4 h-4 mt-0.5 text-blue-500 flex-shrink-0" />
-                    )}
-                    {message.role === 'user' && (
-                      <User className="w-4 h-4 mt-0.5 text-white flex-shrink-0" />
-                    )}
-                    <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
-                  </div>
-                </div>
+          <header className="flex h-14 items-center justify-between border-b border-line px-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-accent-text">
+                <Sparkles className="h-4 w-4" />
+              </span>
+              <div className="leading-tight">
+                <h2 className="text-[13.5px] font-semibold text-fg">Health assistant</h2>
+                <p className="text-[11px] text-muted">General information, not a diagnosis</p>
               </div>
+            </div>
+            <div className="flex items-center gap-0.5">
+              <IconButton label="New conversation" onClick={() => setMessages([GREETING])}>
+                <RotateCcw className="h-4 w-4" />
+              </IconButton>
+              <IconButton label="Close assistant" onClick={() => setOpen(false)}>
+                <X className="h-4 w-4" />
+              </IconButton>
+            </div>
+          </header>
+
+          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5" aria-live="polite">
+            {messages.map((m, i) => (
+              <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={cn('flex gap-2.5', m.role === 'user' && 'justify-end')}>
+                {m.role === 'assistant' && (
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+                    <Sparkles className="h-3 w-3" />
+                  </span>
+                )}
+                <div className={cn('max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-[13.5px] leading-relaxed', m.role === 'user' ? 'bg-accent text-accent-fg' : 'bg-subtle text-fg')}>
+                  {m.content}
+                </div>
+              </motion.div>
             ))}
-            {isLoading && (
-              <div className="flex justify-start animate-fade-in-slide">
-                <div className="bg-white text-gray-800 border border-gray-200 rounded-2xl px-4 py-3 shadow-sm">
-                  <div className="flex items-center space-x-2">
-                    <Bot className="w-4 h-4 text-blue-500 animate-pulse" />
-                    <div className="flex space-x-1">
-                      <div
-                        className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                        style={{ animationDelay: '0ms', animationDuration: '1.4s' }}
-                      ></div>
-                      <div
-                        className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                        style={{ animationDelay: '200ms', animationDuration: '1.4s' }}
-                      ></div>
-                      <div
-                        className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                        style={{ animationDelay: '400ms', animationDuration: '1.4s' }}
-                      ></div>
-                    </div>
-                  </div>
+
+            {messages.length === 1 && !sending && (
+              <div className="space-y-1.5 pl-8">
+                <p className="text-xs font-medium text-muted">Try asking</p>
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} onClick={() => void send(s)} className="block w-full rounded-md border border-line px-3 py-2 text-left text-[13px] text-fg-2 transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text">
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {sending && (
+              <div className="flex gap-2.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+                  <Sparkles className="h-3 w-3" />
+                </span>
+                <div className="flex items-center gap-1 rounded-lg bg-subtle px-3 py-3" aria-label="Assistant is typing">
+                  {[0, 1, 2].map((d) => (
+                    <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-muted" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: d * 0.15 }} />
+                  ))}
                 </div>
               </div>
             )}
-            <div ref={messagesEndRef} />
+            <div ref={endRef} />
           </div>
 
-          {/* Input */}
-          <div className="border-t border-gray-200 p-4 bg-white rounded-b-2xl">
-            <div className="flex space-x-2">
-              <input
+          <form onSubmit={onSubmit} className="border-t border-line p-3">
+            <div className="flex items-end gap-2 rounded-lg border border-line bg-canvas p-1.5 transition focus-within:border-accent focus-within:shadow-focus">
+              <label htmlFor="chat-input" className="sr-only">
+                Message
+              </label>
+              <textarea
+                id="chat-input"
                 ref={inputRef}
-                type="text"
+                rows={1}
                 value={input}
+                maxLength={2000}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Type your message..."
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                disabled={isLoading}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void send(input);
+                  }
+                }}
+                placeholder="Ask a health question…"
+                className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[13.5px] text-fg outline-none placeholder:text-faint"
               />
-              <button
-                onClick={sendMessage}
-                disabled={!input.trim() || isLoading}
-                className="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center hover:scale-110 active:scale-95 disabled:hover:scale-100"
-                aria-label="Send Message"
-              >
-                <Send className="w-5 h-5" />
+              <button type="submit" disabled={!input.trim() || sending} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-fg transition disabled:opacity-40" aria-label="Send message">
+                <ArrowUp className="h-4 w-4" />
               </button>
             </div>
-          </div>
-        </div>
+            <p className="mt-2 text-center text-[11px] text-faint">In an emergency, call your local emergency number.</p>
+          </form>
+        </motion.section>
       )}
-
-    </>
+    </AnimatePresence>
   );
-};
+}

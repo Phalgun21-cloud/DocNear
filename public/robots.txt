@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /patient
+Disallow: /doctor/
+Disallow: /doctor$
+Disallow: /reset-password

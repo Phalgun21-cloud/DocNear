@@ -1,123 +1,119 @@
-# DocNear - Find & Book Doctors Near You
+# DocNear
 
-A complete healthcare web application with separate patient and doctor portals for easy appointment booking and management.
+Find nearby doctors, see their real open slots, and book appointments. Patients and doctors each get their own portal, and an AI assistant answers general health questions.
+
+**Stack:** React 18 · TypeScript · Vite · Tailwind CSS · Supabase (Postgres, Auth, Realtime, Edge Functions) · Gemini (server-side)
 
 ## Features
 
-### Patient Portal
-- **Sign up and login** with email/password
-- **Browse doctors** by specialization
-- **Search and filter** doctors by name, specialization, or location
-- **View doctor profiles** with experience, fees, and availability status
-- **Book appointments** with preferred date, time, and symptoms
-- **View appointment history** with status tracking
-- **OTP verification** for secure appointments
+**Patients**
+- Browse doctors without an account. Search by name, specialty or city, filter by availability, and sort by distance ("Near me"), rating, fee or experience
+- Doctor pages show bio, qualifications, working hours, map link and reviews
+- Live slot picker in the doctor's timezone. A slot can't be double-booked, even if two people book at the same moment
+- Track appointments live: pending → confirmed → completed. A 6-digit **visit code** appears once the doctor confirms
+- Cancel upcoming visits, rebook, rate and review completed visits, read the doctor's visit notes
+- Edit your profile (DOB, gender, blood group, address) and change your password
 
-### Doctor Portal
-- **Sign up and login** with professional details
-- **Set specialization** and experience
-- **Toggle availability** (Online/Offline status)
-- **View appointment requests**
-- **Accept or reject** appointment requests
-- **Mark appointments as completed**
-- **Dashboard statistics** showing total, pending, confirmed, and completed appointments
-- **View OTPs** for appointment verification
+**Doctors**
+- Dashboard with new requests, today's visits, upcoming visits and history, updated in real time
+- Accept or decline requests, and cancel with a reason that the patient sees
+- Complete a visit by entering the patient's visit code (the server checks it and allows 5 attempts)
+- Weekly schedule editor, slot length (10 to 60 minutes) and an online/offline switch
+- Practice profile: specialty, fee, bio, clinic address, GPS location and timezone
 
-## Tech Stack
+**Platform**
+- E-mail/password auth, including e-mail confirmation and password reset
+- Every write goes through validated Postgres functions. RLS gives each user read access to their own data only
+- Visit codes are readable by the patient only. The public directory exposes no e-mails or phone numbers
+- AI assistant runs in a Supabase Edge Function, so the API key never reaches the browser. It is rate limited
+- Responsive, accessible UI (keyboard navigation, focus management, reduced-motion support)
 
-- **Frontend**: React, TypeScript, Tailwind CSS
-- **Backend**: Supabase (PostgreSQL database)
-- **Authentication**: Supabase Auth with email/password
-- **Routing**: React Router
-- **Icons**: Lucide React
+## Design
 
-## Database Schema
+A SaaS product UI in the spirit of Linear and Stripe:
 
-The application uses the following tables:
-- `specializations` - Medical specializations lookup
-- `profiles` - User profiles (both patients and doctors)
-- `doctors` - Doctor-specific information
-- `patients` - Patient-specific information
-- `appointments` - Appointment bookings with OTP verification
+- **Three layouts:**
+  - a public marketing site (landing, directory, help, legal)
+  - focused auth screens
+  - an app shell with a sidebar, a top bar, a ⌘K / Ctrl+K command palette, a ⌘J / Ctrl+J assistant panel and notifications
+- **Light and dark themes** driven by semantic CSS variables (`canvas`, `panel`, `line`, `fg`, `muted`, `accent`, status colors), in `src/index.css` and `tailwind.config.js`. The theme follows the system setting and is remembered.
+- **Type:** Inter for UI text, JetBrains Mono for codes.
+- **Patterns:** data tables with sortable headers → slide-over drawers for details, dialogs for confirmations, skeleton loading, empty states with a next action, stat cards, a bookings chart.
+- **Motion:** short and subtle (150–250 ms), using Motion v14. It respects `prefers-reduced-motion`.
 
-## Demo Accounts
+## Quick start (local)
 
-The application comes with pre-configured demo doctor accounts for testing:
-
-### Demo Doctors (Password: `demo123` for all)
-- **sarah.johnson@docnear.com** - Cardiologist, 15 years experience
-- **michael.chen@docnear.com** - Dermatologist, 10 years experience
-- **emily.davis@docnear.com** - Pediatrician, 8 years experience
-- **james.wilson@docnear.com** - Orthopedic, 12 years experience
-- **lisa.anderson@docnear.com** - General Physician, 20 years experience
-
-You can create your own patient account by signing up through the patient portal.
-
-## Setup Instructions
-
-### 1. Configure Supabase
-
-Update the `.env` file with your Supabase credentials:
-
-```env
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-### 2. Install Dependencies
+Requirements: Node 20+, and Docker Desktop for the local Supabase stack.
 
 ```bash
 npm install
+npx supabase start          # starts Postgres/Auth/API, applies migrations + seed
+cp .env.example .env        # paste the API URL + anon key printed by the command above
+npm run dev                 # http://localhost:3000
 ```
 
-### 3. Start Development Server
-
-The development server starts automatically in this environment.
-
-### 4. Build for Production
+Optional AI assistant locally:
 
 ```bash
-npm run build
+cp supabase/functions/.env.example supabase/functions/.env   # add GEMINI_API_KEY
+npm run functions:serve
 ```
 
-## User Flows
+Emails sent locally (confirmation and reset links) show up in Mailpit at http://127.0.0.1:54324. Supabase Studio (DB browser) is at http://127.0.0.1:54323.
 
-### Patient Flow
-1. Sign up as a patient with basic information
-2. Browse available doctors filtered by specialization
-3. View doctor profiles with availability status
-4. Book an appointment by selecting date, time, and describing symptoms
-5. View appointment status (pending, confirmed, rejected, completed)
-6. See OTP for confirmed appointments
+**Docker Desktop closes right after launch on Windows?** If its log says `rename …\.sock …\.sock.stale: The file cannot be accessed by the system`, leftover socket files from a crashed run are blocking it. Quit Docker, then run:
 
-### Doctor Flow
-1. Sign up as a doctor with professional details
-2. Set specialization, experience, address, and consultation fee
-3. Toggle availability status to appear online/offline to patients
-4. View incoming appointment requests
-5. Accept or reject appointment requests
-6. View OTP for each appointment to verify with patients
-7. Mark appointments as completed after consultation
+```powershell
+$t = Get-Date -Format HHmmss; Rename-Item "$env:LOCALAPPDATA\Docker\run" "run.stale-$t"; Rename-Item "$env:LOCALAPPDATA\docker-secrets-engine" "docker-secrets-engine.stale-$t"
+```
 
-## Security Features
+### Demo accounts (password `demo1234`)
 
-- Row Level Security (RLS) enabled on all tables
-- Patients can only view their own appointments
-- Doctors can only view and manage their own appointments
-- Secure authentication with Supabase Auth
-- OTP generation for appointment verification
+| Role | Email |
+| --- | --- |
+| Patient | `patient@docnear.com` |
+| Patient | `jordan.lee@docnear.com` |
+| Doctor (Cardiologist) | `sarah.johnson@docnear.com` |
+| Doctor (Dermatologist) | `michael.chen@docnear.com` |
+| Doctor (Pediatrician) | `emily.davis@docnear.com` |
+| Doctor (Orthopedic) | `james.wilson@docnear.com` |
+| Doctor (General Physician) | `lisa.anderson@docnear.com` |
+| Doctor (Gynecologist) | `priya.sharma@docnear.com` |
+| Doctor (Neurologist) | `david.kim@docnear.com` |
+| Doctor (Dentist) | `ana.lopez@docnear.com` |
 
-## Key Components
+## Scripts
 
-- `AuthContext.tsx` - Authentication state management
-- `PatientDashboard.tsx` - Patient portal with doctor discovery
-- `DoctorDashboard.tsx` - Doctor portal with appointment management
-- `BookAppointment.tsx` - Appointment booking flow
-- `Home.tsx` - Landing page
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on port 3000 |
+| `npm run build` | Typecheck + production build to `dist/` |
+| `npm run check` | Lint + typecheck + unit tests + build |
+| `npm test` | Unit/component tests (Vitest) |
+| `npm run test:db` | End-to-end database test against the running Supabase stack: sign-up trigger, booking rules, RLS isolation, visit-code completion, reviews and cancellation |
+| `npm run db:reset` | Recreate the local DB from migrations + seed |
 
-## Notes
+## How it fits together
 
-- The application uses a simplified location system with latitude/longitude fields
-- OTP is automatically generated during appointment booking
-- Doctors can see the OTP to verify appointments with patients
-- All appointments require doctor confirmation before being marked as confirmed
+```
+React SPA ──supabase-js──► PostgREST ──► Postgres
+   │                         (RLS: read-only per user)
+   │                         RPC: book_appointment, respond_to_appointment,
+   │                              cancel_appointment, complete_appointment,
+   │                              submit_review, get_available_slots
+   ├──► Supabase Auth (trigger on auth.users builds profile/doctor/patient rows)
+   ├──► Realtime (appointment changes push to both dashboards)
+   └──► Edge Function ai-chat ──► Gemini API (key stays on the server)
+```
+
+Key files:
+- `supabase/migrations/20261127000000_docnear_schema.sql`: tables, RLS, grants, business-rule functions and views
+- `supabase/seed.sql`: demo doctors, patients and reviews
+- `supabase/functions/ai-chat/index.ts`: AI assistant
+- `supabase/functions/delete-account/index.ts`: self-service account deletion
+- `src/pages/*`: screens. `src/lib/*`: date/geo/validation helpers (unit tested)
+
+Architecture, information architecture and user flows: see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Deployment: see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+> DocNear is a booking tool and does not give medical advice. The AI assistant only provides general information.

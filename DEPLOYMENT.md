@@ -1,131 +1,109 @@
-# Deployment Guide for DocNear
+# Deploying DocNear
 
-## Deploying to Netlify
+Production has two parts:
 
-### Prerequisites
-- A Netlify account (sign up at https://netlify.com)
-- Your Supabase project credentials
-- Your Gemini API key
+1. **Supabase project**: database, auth, realtime and the `ai-chat` edge function
+2. **Static frontend**: the `dist/` folder on Netlify (config included), Vercel (config included) or any static host
 
-### Step 1: Prepare Your Repository
+You need a Supabase account, a Netlify or Vercel account, and optionally a Google AI Studio key for the assistant.
 
-1. Make sure your code is pushed to a Git repository (GitHub, GitLab, or Bitbucket)
-2. Ensure all dependencies are in `package.json`
+---
 
-### Step 2: Deploy to Netlify
+## 1. Supabase
 
-#### Option A: Deploy via Netlify UI
+### Create the project
+1. Go to https://supabase.com/dashboard and create a new project. Save the database password.
+2. Under **Project Settings → API**, note the **Project URL**, the **anon / publishable key** and the **project ref** (the `xxxx` in `xxxx.supabase.co`).
 
-1. **Login to Netlify**
-   - Go to https://app.netlify.com
-   - Sign in or create an account
+### Push the schema (and demo data)
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push                 # applies supabase/migrations
+npx supabase db push --include-seed  # optional: also loads the demo accounts
+```
+Without the CLI, you can paste the migration file and then `supabase/seed.sql` into **SQL Editor** and run them in that order.
 
-2. **Add New Site**
-   - Click "Add new site" → "Import an existing project"
-   - Connect your Git provider (GitHub/GitLab/Bitbucket)
-   - Select your DocNear repository
+> Skip the seed on a real production launch, or delete the demo accounts afterwards under **Authentication → Users**.
 
-3. **Configure Build Settings**
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-   - Node version: `18` (Netlify will detect this automatically)
+### Auth settings (Dashboard → Authentication)
+- **URL Configuration**
+  - Site URL: `https://<your-domain>`
+  - Redirect URLs: `https://<your-domain>/**` (needed for confirmation and password-reset links)
+- **Providers → Email**: keep **Confirm email** on for production. The app shows a "check your inbox" screen after sign-up.
+- **SMTP** (recommended): the built-in mailer is heavily rate-limited, so configure your own SMTP (Resend, SendGrid, Postmark…) under **Authentication → SMTP Settings**.
+- Optional: set the minimum password length to 8 to match the app's validation.
 
-4. **Set Environment Variables**
-   - Go to Site settings → Environment variables
-   - Add the following variables:
-     ```
-     VITE_SUPABASE_URL=your_supabase_project_url
-     VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-     VITE_GEMINI_API_KEY=your_gemini_api_key
-     ```
+### AI assistant edge function
+```bash
+npx supabase secrets set GEMINI_API_KEY=<your key>
+# optional: npx supabase secrets set GEMINI_MODEL=gemini-2.5-flash
+npx supabase functions deploy ai-chat --no-verify-jwt
+npx supabase functions deploy delete-account
+```
+`delete-account` powers self-service account deletion in Settings. It needs no secrets: Supabase provides the service key to functions automatically.
+`--no-verify-jwt` matches `supabase/config.jsonc`. The function is public, rate limited inside the function, and never exposes the key.
 
-5. **Deploy**
-   - Click "Deploy site"
-   - Wait for the build to complete
+### Realtime
+The migration adds `appointments` to the `supabase_realtime` publication. To confirm, check **Database → Publications**.
 
-#### Option B: Deploy via Netlify CLI
+---
 
-1. **Install Netlify CLI**
-   ```bash
-   npm install -g netlify-cli
-   ```
+## 2. Frontend
 
-2. **Login to Netlify**
-   ```bash
-   netlify login
-   ```
+### Netlify
+1. **Add new site → Import from Git** and pick the repository. `netlify.toml` sets the build command (`npm run build`), the publish directory (`dist`), Node 20, SPA redirects and security headers.
+2. **Site configuration → Environment variables**:
 
-3. **Initialize Site**
-   ```bash
-   netlify init
-   ```
-   - Follow the prompts to link your site
+   | Key | Value |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | `VITE_SUPABASE_ANON_KEY` | anon / publishable key |
+   | `VITE_CURRENCY` | e.g. `USD` or `INR` (optional, default `USD`) |
+   | `VITE_SUPPORT_EMAIL` | support address shown in Help and legal pages (optional) |
 
-4. **Set Environment Variables**
-   ```bash
-   netlify env:set VITE_SUPABASE_URL "your_supabase_project_url"
-   netlify env:set VITE_SUPABASE_ANON_KEY "your_supabase_anon_key"
-   netlify env:set VITE_GEMINI_API_KEY "your_gemini_api_key"
-   ```
+3. Deploy. Then add the site URL to the Supabase redirect URLs (see above).
 
-5. **Deploy**
-   ```bash
-   netlify deploy --prod
-   ```
+CLI alternative:
+```bash
+npm i -g netlify-cli
+netlify login
+netlify init
+netlify env:set VITE_SUPABASE_URL https://<project-ref>.supabase.co
+netlify env:set VITE_SUPABASE_ANON_KEY <key>
+netlify deploy --build --prod
+```
 
-### Step 3: Verify Deployment
+### Vercel
+Import the repository and set the same environment variables. `vercel.json` handles SPA rewrites and headers. Vite is detected automatically.
 
-1. Check that your site is accessible at the provided Netlify URL
-2. Test the main features:
-   - Patient signup/login
-   - Doctor signup/login
-   - Appointments booking
-   - AI Chatbot
+### Custom Supabase domain?
+`netlify.toml` has a Content-Security-Policy that allows `*.supabase.co`. If you use a custom Supabase domain, add it to `connect-src`.
 
-### Environment Variables Required
+---
 
-| Variable | Description | Where to Find |
-|----------|-------------|---------------|
-| `VITE_SUPABASE_URL` | Your Supabase project URL | Supabase Dashboard → Project Settings → API |
-| `VITE_SUPABASE_ANON_KEY` | Your Supabase anonymous key | Supabase Dashboard → Project Settings → API |
-| `VITE_GEMINI_API_KEY` | Google Gemini API key | Google AI Studio (console.cloud.google.com) |
+## 3. Verify the deployment
+- [ ] Landing page shows live availability, specialties and top doctors
+- [ ] Help, Privacy and Terms pages load (edit the legal text for your jurisdiction)
+- [ ] Settings → Delete account works for a test user
+- [ ] Sign up as a patient → confirmation e-mail → sign in
+- [ ] Book a slot, then sign in as that doctor in another browser: the request appears live
+- [ ] Doctor accepts → patient sees the visit code
+- [ ] On the visit day, the doctor enters the code → visit completed → patient can leave a review
+- [ ] "Forgot password" e-mail link opens `/reset-password`
+- [ ] Chat assistant answers (the function logs are under **Edge Functions → ai-chat → Logs**)
 
-### Important Notes
+You can also run the automated DB test against a **staging** project (it creates and deletes test users and needs the service-role key):
+```bash
+SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=... npm run test:db
+```
+This requires email confirmation to be **off** on that project. Never run it against production.
 
-- **SPA Routing**: The app uses React Router for client-side routing. The `netlify.toml` and `public/_redirects` files ensure all routes redirect to `index.html` for proper SPA functionality.
-
-- **Build Output**: Vite builds to the `dist` directory, which is configured in `netlify.toml`.
-
-- **Environment Variables**: Make sure all environment variables are set in Netlify's dashboard. These are required for:
-  - Database connections (Supabase)
-  - AI chatbot functionality (Gemini API)
-
-- **Custom Domain**: After deployment, you can add a custom domain in Netlify's site settings.
-
-### Troubleshooting
-
-1. **Build Fails**
-   - Check the build logs in Netlify dashboard
-   - Verify Node version (should be 18+)
-   - Ensure all dependencies are in `package.json`
-
-2. **404 Errors on Routes**
-   - Verify `netlify.toml` and `public/_redirects` files exist
-   - Check that redirects are properly configured
-
-3. **API Errors**
-   - Verify environment variables are set correctly
-   - Check Supabase CORS settings
-   - Verify API keys are valid
-
-4. **Database Connection Issues**
-   - Ensure Supabase URL and keys are correct
-   - Check Supabase project is active
-   - Verify RLS policies allow public access where needed
-
-### Post-Deployment
-
-1. Test all user flows
-2. Monitor error logs in Netlify dashboard
-3. Set up custom domain (optional)
-4. Configure automatic deployments from your Git repository
+## Troubleshooting
+| Symptom | Fix |
+| --- | --- |
+| "Connect DocNear to Supabase" screen | `VITE_SUPABASE_*` env vars missing at build time. Set them and redeploy |
+| 404 on page refresh | Host isn't using `netlify.toml` / `vercel.json`. Add an SPA fallback to `index.html` |
+| Confirmation link goes to localhost | Fix **Site URL** and **Redirect URLs** in Supabase Auth |
+| Assistant says "not configured" | `GEMINI_API_KEY` secret not set, or function not deployed |
+| "Database error saving new user" on sign-up | Migration not applied. Run `npx supabase db push` |

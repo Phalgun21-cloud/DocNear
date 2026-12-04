@@ -21,3 +21,7 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Supabase function secrets
+supabase/functions/.env
+coverage

@@ -1,0 +1,185 @@
+import { Suspense, useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useOutlet } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { useUI } from '../../contexts/UIContext';
+import { cn } from '../../lib/styles';
+import { ButtonLink, IconButton, PageLoader } from '../ui';
+import { Logo } from './Navbar';
+import { CommandPalette } from '../CommandPalette';
+import { AIChatbot } from '../AIChatbot';
+
+const NAV = [
+  { to: '/doctors', label: 'Find doctors' },
+  { to: '/#for-doctors', label: 'For doctors' },
+  { to: '/help', label: 'Help' },
+];
+
+function PublicHeader() {
+  const { theme, toggleTheme } = useUI();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => setOpen(false), [location.pathname, location.hash]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header className={cn('sticky top-0 z-40 border-b transition-colors duration-200', scrolled || open ? 'border-line bg-panel/85 backdrop-blur-md' : 'border-transparent bg-canvas/0')}>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+        <Logo />
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          {NAV.map((n) =>
+            n.to.includes('#') ? (
+              <Link key={n.to} to={n.to} className="rounded-md px-3 py-1.5 text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle hover:text-fg">
+                {n.label}
+              </Link>
+            ) : (
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => cn('rounded-md px-3 py-1.5 text-[13.5px] font-medium transition-colors hover:bg-subtle hover:text-fg', isActive ? 'text-fg' : 'text-fg-2')}>
+                {n.label}
+              </NavLink>
+            ),
+          )}
+        </nav>
+        <div className="ml-auto flex items-center gap-1.5">
+          <IconButton label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </IconButton>
+          <ButtonLink to="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+            Sign in
+          </ButtonLink>
+          <ButtonLink to="/signup" size="sm" className="hidden sm:inline-flex">
+            Get started
+          </ButtonLink>
+          <IconButton label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)} className="md:hidden">
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </IconButton>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-line md:hidden">
+            <nav className="space-y-1 px-4 py-3" aria-label="Mobile">
+              {NAV.map((n) => (
+                <Link key={n.to} to={n.to} className="block rounded-md px-3 py-2 text-[14px] font-medium text-fg-2 hover:bg-subtle hover:text-fg">
+                  {n.label}
+                </Link>
+              ))}
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                <ButtonLink to="/login" variant="secondary">
+                  Sign in
+                </ButtonLink>
+                <ButtonLink to="/signup">Get started</ButtonLink>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+function PublicFooter() {
+  const cols = [
+    {
+      title: 'Patients',
+      links: [
+        { to: '/doctors', label: 'Find a doctor' },
+        { to: '/signup/patient', label: 'Create account' },
+        { to: '/login', label: 'Sign in' },
+      ],
+    },
+    {
+      title: 'Doctors',
+      links: [
+        { to: '/signup/doctor', label: 'List your practice' },
+        { to: '/#for-doctors', label: 'How it works' },
+        { to: '/login', label: 'Doctor sign in' },
+      ],
+    },
+    {
+      title: 'Support',
+      links: [
+        { to: '/help', label: 'Help centre' },
+        { to: '/privacy', label: 'Privacy' },
+        { to: '/terms', label: 'Terms' },
+      ],
+    },
+  ];
+  return (
+    <footer className="border-t border-line bg-panel">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-8">
+        <div>
+          <Logo />
+          <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-muted">Find trusted doctors near you, see real availability and book in under a minute.</p>
+          <p className="mt-4 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-xs text-warning-text">Not for emergencies. In an emergency, call your local emergency number.</p>
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <p className="text-[13px] font-semibold text-fg">{c.title}</p>
+            <ul className="mt-3 space-y-2">
+              {c.links.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} className="text-[13px] text-muted transition-colors hover:text-fg">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-faint sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+          <span>© {new Date().getFullYear()} DocNear</span>
+          <span>DocNear is a booking tool and does not provide medical advice.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      return () => clearTimeout(t);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname, hash]);
+  return null;
+}
+
+/** Marketing layout for guests. `contained` wraps pages in the standard content width. */
+export function PublicLayout({ contained = true }: { contained?: boolean }) {
+  const location = useLocation();
+  const outlet = useOutlet();
+  return (
+    <MotionConfig reducedMotion="user">
+      <ScrollManager />
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
+        Skip to content
+      </a>
+      <div className="relative isolate flex min-h-screen flex-col">
+        <div className="ambient" aria-hidden />
+        <PublicHeader />
+        <main id="main" className={cn('flex-1', contained && 'mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8')}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={location.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.18 }}>
+              <Suspense fallback={<PageLoader />}>{outlet}</Suspense>
+            </motion.div>
+          </AnimatePresence>
+        </main>
+        <PublicFooter />
+      </div>
+      <CommandPalette />
+      <AIChatbot />
+    </MotionConfig>
+  );
+}
