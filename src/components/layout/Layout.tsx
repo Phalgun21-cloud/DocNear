@@ -49,9 +49,13 @@ export function AppLayout() {
         Skip to content
       </a>
       <Sidebar />
-      <div className={cn('flex min-h-screen flex-col transition-[padding] duration-300 ease-out', sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-60')}>
+      <div className={cn('relative flex min-h-screen flex-col transition-[padding] duration-300 ease-out', sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-60')}>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden>
+          <div className="mesh absolute inset-0" />
+          <div className="dot-grid absolute inset-0 opacity-40" />
+        </div>
         <Topbar />
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main" className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <AnimatedOutlet />
         </main>
         <footer className="mx-auto flex w-full max-w-6xl flex-col gap-1 border-t border-line px-4 py-5 text-xs text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
@@ -102,6 +106,19 @@ export function RequireRole({ role }: { role: UserType }) {
     return <Navigate to={`/login?next=${next}`} replace />;
   }
   if (user.userType !== role) return <Navigate to={homePathFor(user)} replace />;
+  return <Outlet />;
+}
+
+/** Any signed-in user; guests are sent to sign in and brought back afterwards. */
+export function RequireAuth() {
+  const { user, loading, signedOut } = useAuth();
+  const location = useLocation();
+  if (loading) return <PageLoader />;
+  if (!user) {
+    if (signedOut) return <Navigate to="/" replace />;
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/login?next=${next}`} replace />;
+  }
   return <Outlet />;
 }
 

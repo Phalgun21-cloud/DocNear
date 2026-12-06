@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, CheckCircle2, ChevronDown, Info, Loader2, Star, AlertTriangle, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronDown, Eye, EyeOff, Info, Loader2, Star, AlertTriangle, X } from 'lucide-react';
 import type { AppointmentStatus } from '../../types';
 import { initials } from '../../lib/format';
 import { buttonStyles, cn, toneFor, type ButtonSize, type ButtonVariant } from '../../lib/styles';
@@ -100,13 +100,34 @@ export function Field({ label, error, hint, required, children, className }: Fie
 
 type InputFieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: ReactNode; icon?: ReactNode };
 
-export function InputField({ label, error, hint, required, className, icon, ...rest }: InputFieldProps) {
+export function InputField({ label, error, hint, required, className, icon, type, ...rest }: InputFieldProps) {
+  const [reveal, setReveal] = useState(false);
+  const isPassword = type === 'password';
   return (
     <Field label={label} error={error} hint={hint} required={required} className={className}>
       {(id, describedBy) => (
-        <div className="relative">
-          {icon && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-faint">{icon}</span>}
-          <input id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} required={required} className={cn('input', icon ? 'pl-9' : undefined, error && 'input-error')} {...rest} />
+        <div className="group/input relative">
+          {icon && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-faint transition-colors group-focus-within/input:text-accent">{icon}</span>}
+          <input
+            id={id}
+            type={isPassword && reveal ? 'text' : type}
+            aria-invalid={Boolean(error)}
+            aria-describedby={describedBy}
+            required={required}
+            className={cn('input', icon ? 'pl-9' : undefined, isPassword && 'pr-10', error && 'input-error')}
+            {...rest}
+          />
+          {isPassword && (
+            <button
+              type="button"
+              onClick={() => setReveal((r) => !r)}
+              aria-label={reveal ? 'Hide password' : 'Show password'}
+              aria-pressed={reveal}
+              className="absolute inset-y-0 right-1 my-auto flex h-8 w-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-subtle hover:text-fg"
+            >
+              {reveal ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          )}
         </div>
       )}
     </Field>

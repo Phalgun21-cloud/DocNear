@@ -81,15 +81,6 @@ export function TrendBadge({ current, previous, suffix = 'vs last period', inver
 }
 
 /* --------------------------------- KPI card -------------------------------- */
-const iconTone: Record<ChartTone, string> = {
-  accent: 'bg-accent-soft text-accent-text',
-  'accent-2': 'bg-success-soft text-success-text',
-  info: 'bg-info-soft text-info-text',
-  warning: 'bg-warning-soft text-warning-text',
-  danger: 'bg-danger-soft text-danger-text',
-  muted: 'bg-subtle text-muted',
-};
-
 export function KpiCard({
   label,
   value,
@@ -115,23 +106,29 @@ export function KpiCard({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.05, ease: 'easeOut' }}
-      className="panel relative p-4"
+      transition={{ duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative overflow-hidden rounded-2xl border border-line bg-panel p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_28px_-20px_rgb(16_24_40/0.25)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgb(16_24_40/0.04),0_22px_40px_-24px_rgb(16_24_40/0.4)]"
     >
+      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${rgb(tone)}, ${rgb(tone, 0.2)})` }} aria-hidden />
+      <span className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style={{ background: rgb(tone, 0.14) }} aria-hidden />
       <div className="relative flex items-center justify-between gap-2">
         <p className="text-[13px] font-medium text-muted">{label}</p>
-        {icon && <span className={cn('flex h-7 w-7 items-center justify-center rounded-md', iconTone[tone])}>{icon}</span>}
+        {icon && (
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" style={{ background: `linear-gradient(135deg, ${rgb(tone)}, ${rgb(tone, 0.7)})` }}>
+            {icon}
+          </span>
+        )}
       </div>
-      <div className="relative mt-2 flex items-end justify-between gap-3">
-        <p className="text-[26px] font-semibold leading-none tracking-tight text-fg">
-          {prefix && <span className="mr-0.5 text-lg font-medium text-muted">{prefix}</span>}
+      <div className="relative mt-3 flex items-end justify-between gap-3">
+        <p className="font-display text-[28px] font-bold leading-none tracking-tight text-fg">
+          {prefix && <span className="mr-0.5 text-lg font-semibold text-muted">{prefix}</span>}
           <CountUp value={value} decimals={decimals} suffix={suffix} />
         </p>
         {spark && spark.length > 1 && (
           <div className="w-24 shrink-0">
-            <Sparkline values={spark} tone={tone} height={30} />
+            <Sparkline values={spark} tone={tone} height={32} />
           </div>
         )}
       </div>

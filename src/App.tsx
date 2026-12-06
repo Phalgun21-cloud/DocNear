@@ -4,7 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { UIProvider } from './contexts/UIContext';
 import { isConfigured } from './lib/env';
-import { AdaptiveLayout, AppLayout, ConfigMissing, ErrorBoundary, GuestOnly, HomeGate, NotFound, RequireRole } from './components/layout/Layout';
+import { AdaptiveLayout, AppLayout, ConfigMissing, ErrorBoundary, GuestOnly, HomeGate, NotFound, RequireRole, RequireAuth } from './components/layout/Layout';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AuthLayout } from './pages/auth/AuthShell';
 
@@ -69,13 +69,17 @@ export default function App() {
 
                 {/* Public for guests, inside the app shell when signed in */}
                 <Route element={<AdaptiveLayout />}>
-                  <Route path="doctors" element={<FindDoctors />} />
-                  <Route path="doctors/:doctorId" element={<DoctorDetails />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
 
                 {/* Application shell */}
                 <Route element={<AppLayout />}>
+                  {/* The directory is for members: explain, sign up, then search */}
+                  <Route element={<RequireAuth />}>
+                    <Route path="doctors" element={<FindDoctors />} />
+                    <Route path="doctors/:doctorId" element={<DoctorDetails />} />
+                  </Route>
+
                   <Route path="patient" element={<RequireRole role="patient" />}>
                     <Route index element={<PatientDashboard />} />
                     <Route path="appointments" element={<PatientAppointments />} />

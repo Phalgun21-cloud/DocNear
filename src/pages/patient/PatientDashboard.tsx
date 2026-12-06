@@ -8,7 +8,9 @@ import { monthLabel, monthlySeries, statusCounts } from '../../lib/analytics';
 import { formatCurrency } from '../../lib/format';
 import type { PatientAppointment } from '../../types';
 import { Alert, Avatar, ButtonLink, Card, CardHeader, EmptyState, PageLoader, StatusBadge } from '../../components/ui';
-import { OtpDigits, PageHeader } from '../../components/fx';
+import { OtpDigits } from '../../components/fx';
+import { DashboardHero } from '../../components/DashboardHero';
+import { heroButton } from '../../lib/styles';
 import { AreaChart, ChartLegend, Donut, KpiCard, Meter } from '../../components/charts';
 import { PatientAppointmentDrawer } from '../../components/appointments/PatientAppointmentDrawer';
 import { WelcomeBanner } from '../../components/WelcomeBanner';
@@ -64,18 +66,48 @@ export default function PatientDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <DashboardHero
+        eyebrow={
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Patient dashboard
+          </>
+        }
         title={`${greeting()}, ${firstName}`}
-        description={upcoming.length ? `You have ${upcoming.length} upcoming ${upcoming.length === 1 ? 'appointment' : 'appointments'}.` : 'You have no upcoming appointments.'}
+        description={
+          upcoming.length
+            ? `You have ${upcoming.length} upcoming ${upcoming.length === 1 ? 'appointment' : 'appointments'}. We’ll update this page the moment your doctor responds.`
+            : 'Find a verified doctor, request an open time and get confirmed, all from here.'
+        }
         actions={
           <>
-            <ButtonLink to="/patient/appointments" variant="secondary" icon={<CalendarDays className="h-4 w-4" />}>
-              All appointments
-            </ButtonLink>
-            <ButtonLink to="/doctors" icon={<Search className="h-4 w-4" />}>
-              Book appointment
-            </ButtonLink>
+            <Link to="/doctors" className={heroButton.primary}>
+              <Search className="h-4 w-4" /> Find a doctor
+            </Link>
+            <Link to="/patient/appointments" className={heroButton.ghost}>
+              <CalendarDays className="h-4 w-4" /> My appointments
+            </Link>
           </>
+        }
+        aside={
+          <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur-md">
+            <p className="text-[11.5px] font-semibold uppercase tracking-wider text-white/60">Next confirmed visit</p>
+            {next ? (
+              <button onClick={() => setSelectedId(next.id)} className="mt-2 w-full text-left">
+                <span className="block truncate text-[14.5px] font-semibold">Dr. {next.doctors?.profiles?.full_name}</span>
+                <span className="block text-[12.5px] text-white/75">
+                  {formatDate(next.appointment_date)} · {formatTime(next.appointment_time)}
+                </span>
+                {next.appointment_otps?.otp && (
+                  <span className="mt-3 flex items-center gap-2">
+                    <KeyRound className="h-3.5 w-3.5 text-emerald-200" />
+                    <span className="font-mono text-[18px] font-semibold tracking-[0.3em]">{next.appointment_otps.otp}</span>
+                  </span>
+                )}
+              </button>
+            ) : (
+              <p className="mt-2 text-[13.5px] leading-relaxed text-white/80">{upcoming.length ? 'Your visit code appears here once the doctor confirms.' : 'No confirmed visit yet. Book one in a couple of minutes.'}</p>
+            )}
+          </div>
         }
       />
 

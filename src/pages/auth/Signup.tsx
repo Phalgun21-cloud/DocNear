@@ -28,11 +28,12 @@ export function SignupChooser() {
   const next = safeNext(params.get('next'));
   const suffix = next ? `?next=${encodeURIComponent(next)}` : '';
   const options = [
-    { to: `/signup/patient${suffix}`, icon: UserRound, title: "I'm a patient", text: 'Find doctors near you and book appointments.' },
-    { to: '/signup/doctor', icon: Stethoscope, title: "I'm a doctor", text: 'List your practice and manage appointment requests.' },
+    { to: `/signup/patient${suffix}`, icon: UserRound, title: "I'm a patient", text: 'Find verified doctors and book appointments.', tone: 'from-blue-600 to-sky-500', badge: 'Free forever' },
+    { to: '/signup/doctor', icon: Stethoscope, title: "I'm a doctor", text: 'List your practice and manage appointment requests.', tone: 'from-teal-600 to-emerald-500', badge: 'Free listing' },
   ];
   return (
     <AuthShell
+      eyebrow="Get started"
       title="Create your account"
       subtitle={
         <>
@@ -43,17 +44,27 @@ export function SignupChooser() {
         </>
       }
     >
-      <div className="space-y-2">
+      <p className="mb-4 text-[13.5px] font-medium text-fg-2">How will you use DocNear?</p>
+      <div className="space-y-3">
         {options.map((o) => (
-          <Link key={o.to} to={o.to} className="group flex items-center gap-4 rounded-lg border border-line p-4 transition-colors hover:border-accent/50 hover:bg-accent-soft/50">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-text">
+          <Link
+            key={o.to}
+            to={o.to}
+            className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-line bg-canvas/60 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-panel hover:shadow-[0_16px_32px_-20px_rgb(29_78_216/0.45)]"
+          >
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 ${o.tone}`}>
               <o.icon className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold text-fg">{o.title}</span>
-              <span className="block text-[13px] text-muted">{o.text}</span>
+              <span className="flex items-center gap-2">
+                <span className="text-[15px] font-semibold text-fg">{o.title}</span>
+                <span className="rounded-full bg-success-soft px-2 py-0.5 text-[10.5px] font-semibold text-success-text">{o.badge}</span>
+              </span>
+              <span className="mt-0.5 block text-[13px] text-muted">{o.text}</span>
             </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-muted transition-all group-hover:translate-x-0.5 group-hover:bg-accent group-hover:text-white">
+              <ChevronRight className="h-4 w-4" />
+            </span>
           </Link>
         ))}
       </div>
@@ -190,6 +201,7 @@ export function PatientSignup() {
 
   return (
     <AuthShell
+      eyebrow="For patients · Free"
       title="Create a patient account"
       subtitle={
         <>
@@ -282,6 +294,7 @@ export function DoctorSignup() {
   return (
     <AuthShell
       wide
+      eyebrow="Doctor · Practice listing"
       title="Register as a doctor"
       subtitle={
         <>

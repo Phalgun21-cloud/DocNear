@@ -10,7 +10,7 @@ import { CommandPalette } from '../CommandPalette';
 import { AIChatbot } from '../AIChatbot';
 
 const NAV = [
-  { to: '/doctors', label: 'Find a doctor' },
+  { to: '/#about', label: 'About' },
   { to: '/#how-it-works', label: 'How it works' },
   { to: '/#for-doctors', label: 'For practices' },
   { to: '/help', label: 'Help' },
@@ -90,7 +90,7 @@ function PublicFooter() {
     {
       title: 'Patients',
       links: [
-        { to: '/doctors', label: 'Find a doctor' },
+        { to: '/#how-it-works', label: 'How it works' },
         { to: '/signup/patient', label: 'Create account' },
         { to: '/login', label: 'Sign in' },
       ],

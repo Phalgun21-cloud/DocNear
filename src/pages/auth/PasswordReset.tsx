@@ -54,7 +54,7 @@ export function ForgotPassword() {
   }
 
   return (
-    <AuthShell title="Reset your password" subtitle="Enter your email and we will send you a reset link.">
+    <AuthShell eyebrow="Account recovery" title="Reset your password" subtitle="Enter your email and we will send you a reset link.">
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {error && <Alert>{error}</Alert>}
         <InputField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldError} icon={<Mail className="h-4 w-4" />} />

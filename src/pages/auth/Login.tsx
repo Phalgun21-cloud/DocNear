@@ -50,22 +50,9 @@ export default function Login() {
 
   return (
     <AuthShell
-      title="Sign in to DocNear"
-      subtitle={
-        <>
-          New here?{" "}
-          <Link
-            to={
-              params.get("next")
-                ? `/signup?next=${encodeURIComponent(params.get("next") ?? "")}`
-                : "/signup"
-            }
-            className="font-medium text-accent-text hover:underline"
-          >
-            Create an account
-          </Link>
-        </>
-      }
+      eyebrow="Welcome back"
+      title="Sign in to your account"
+      subtitle="Manage your appointments, find doctors and keep track of every visit."
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {error && <Alert>{error}</Alert>}
@@ -97,10 +84,21 @@ export default function Login() {
             Forgot password?
           </Link>
         </div>
-        <Button type="submit" size="lg" className="w-full" loading={loading}>
+        <Button type="submit" size="lg" className="h-11 w-full text-[14.5px]" loading={loading}>
           Sign in
         </Button>
       </form>
+      <div className="mt-6 flex items-center gap-3 text-[12px] text-faint">
+        <span className="h-px flex-1 bg-line" />
+        New to DocNear?
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <Link
+        to={params.get("next") ? `/signup?next=${encodeURIComponent(params.get("next") ?? "")}` : "/signup"}
+        className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-line bg-panel text-[14px] font-semibold text-fg transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text"
+      >
+        Create a free account
+      </Link>
       {env.showDemoAccounts && (
         <div className="mt-6 border-t border-line pt-5">
           <p className="mb-2 text-xs font-medium text-muted">
@@ -118,7 +116,7 @@ export default function Login() {
                   setEmail(d.email);
                   setFieldErrors({});
                 }}
-                className="rounded-md border border-line px-3 py-2 text-left transition-colors hover:border-accent/40 hover:bg-accent-soft"
+                className="rounded-lg border border-dashed border-line-strong px-3 py-2 text-left transition-colors hover:border-accent/50 hover:bg-accent-soft"
               >
                 <span className="block text-xs font-medium text-fg">
                   {d.role}

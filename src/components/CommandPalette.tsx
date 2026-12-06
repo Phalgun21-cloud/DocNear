@@ -52,7 +52,10 @@ export function CommandPalette() {
 
   // Live doctor search
   useEffect(() => {
-    if (!paletteOpen) return;
+    if (!paletteOpen || !user) {
+      setDoctors([]);
+      return;
+    }
     const term = sanitizeSearch(query);
     let active = true;
     const t = setTimeout(async () => {
@@ -65,7 +68,7 @@ export function CommandPalette() {
       active = false;
       clearTimeout(t);
     };
-  }, [query, paletteOpen]);
+  }, [query, paletteOpen, user]);
 
   const commands = useMemo<Command[]>(() => {
     const pages: Command[] =
@@ -84,13 +87,12 @@ export function CommandPalette() {
               { id: 'p-st', group: 'Go to', label: 'Settings', icon: Settings, run: () => go('/patient/profile') },
             ]
           : [
-              { id: 'p-ov', group: 'Go to', label: 'Overview', icon: LayoutDashboard, run: () => go('/') },
-              { id: 'p-fd', group: 'Go to', label: 'Find doctors', icon: Stethoscope, run: () => go('/doctors') },
+              { id: 'p-ov', group: 'Go to', label: 'Home', icon: LayoutDashboard, run: () => go('/') },
               { id: 'p-in', group: 'Go to', label: 'Sign in', icon: LogIn, run: () => go('/login') },
               { id: 'p-up', group: 'Go to', label: 'Create account', icon: UserPlus, run: () => go('/signup') },
             ];
 
-    const specs: Command[] = specializations.map((s) => ({ id: `s-${s.id}`, group: 'Specialties', label: s.name, icon: Stethoscope, run: () => go(`/doctors?spec=${s.id}`) }));
+    const specs: Command[] = (user ? specializations : []).map((s) => ({ id: `s-${s.id}`, group: 'Specialties', label: s.name, icon: Stethoscope, run: () => go(`/doctors?spec=${s.id}`) }));
     const docs: Command[] = doctors.map((d) => ({
       id: `d-${d.id}`,
       group: 'Doctors',

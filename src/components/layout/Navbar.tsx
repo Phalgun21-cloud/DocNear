@@ -84,15 +84,15 @@ function navFor(userType: 'patient' | 'doctor' | null): { section: string; items
   ];
 }
 
-export function Logo({ compact }: { compact?: boolean }) {
+export function Logo({ compact, light }: { compact?: boolean; light?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2 rounded-md" aria-label="DocNear home">
-      <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-accent text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
+      <span className="bg-brand flex h-7 w-7 items-center justify-center rounded-[8px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(37_99_235/0.8)]">
         <svg viewBox="0 0 48 20" className="h-3 w-6" aria-hidden>
           <path d="M2 11h8l3-7 5 13 4-9 2 3h22" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      {!compact && <span className="text-[15px] font-semibold tracking-tight text-fg">DocNear</span>}
+      {!compact && <span className={cn('font-display text-[16px] font-bold tracking-tight', light ? 'text-white' : 'text-fg')}>DocNear</span>}
     </Link>
   );
 }
@@ -119,20 +119,22 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <div className={cn('flex h-14 items-center border-b border-line', collapsed ? 'justify-center px-2' : 'justify-between pl-4 pr-2.5')}>
-        <Logo compact={collapsed} />
+    <div className="relative flex h-full flex-col">
+      <div className="pointer-events-none absolute -left-20 top-24 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl" aria-hidden />
+      <div className="pointer-events-none absolute -right-24 bottom-20 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl" aria-hidden />
+      <div className={cn('relative flex h-16 items-center border-b border-white/[0.06]', collapsed ? 'justify-center px-2' : 'justify-between pl-4 pr-2.5')}>
+        <Logo compact={collapsed} light />
         {!collapsed && onNavigate === undefined && (
-          <IconButton label="Collapse sidebar" onClick={toggleSidebar} className="h-7 w-7">
+          <IconButton label="Collapse sidebar" onClick={toggleSidebar} className="h-7 w-7 text-white/50 hover:bg-white/10 hover:text-white">
             <ChevronsLeft className="h-4 w-4" />
           </IconButton>
         )}
       </div>
 
-      <nav className={cn('flex-1 space-y-6 overflow-y-auto py-4 no-scrollbar', collapsed ? 'px-2' : 'px-3')} aria-label="Main">
+      <nav className={cn('relative flex-1 space-y-6 overflow-y-auto py-5 no-scrollbar', collapsed ? 'px-2' : 'px-3')} aria-label="Main">
         {groups.map((g) => (
           <div key={g.section}>
-            {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" /> : <p className="mb-1 px-2.5 text-[11px] font-medium text-faint">{g.section}</p>}
+            {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-white/10" /> : <p className="mb-1.5 px-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/35">{g.section}</p>}
             <ul className="space-y-px">
               {g.items.map((item) => (
                 <li key={item.to}>
@@ -142,16 +144,18 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
                     onClick={onNavigate}
                     title={collapsed ? item.label : undefined}
                     aria-label={collapsed ? item.label : undefined}
-                    className={cn('group relative flex h-8 items-center gap-2.5 rounded-md text-[13.5px] font-medium', collapsed ? 'justify-center' : 'px-2.5')}
+                    className={cn('group relative flex h-9 items-center gap-3 rounded-lg text-[13.5px] font-medium', collapsed ? 'justify-center' : 'px-3')}
                   >
                     {({ isActive }) => (
                       <>
                         {isActive && (
-                          <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-md bg-subtle shadow-[inset_0_0_0_1px_rgb(var(--line))]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+                          <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-500/25 via-blue-500/10 to-transparent shadow-[inset_0_0_0_1px_rgb(96_165_250/0.25)]" transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
+                            <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-sky-300 to-emerald-300 shadow-[0_0_12px_rgb(125_211_252/0.9)]" />
+                          </motion.span>
                         )}
-                        {!isActive && <span className="absolute inset-0 rounded-md transition-colors group-hover:bg-subtle/70" />}
-                        <item.icon className={cn('relative h-4 w-4 shrink-0 transition-colors', isActive ? 'text-accent' : 'text-muted group-hover:text-fg-2')} strokeWidth={isActive ? 2.2 : 1.9} />
-                        <span className={cn('relative min-w-0', isActive ? 'text-fg' : 'text-fg-2 group-hover:text-fg')}>{label(item.label)}</span>
+                        {!isActive && <span className="absolute inset-0 rounded-lg transition-colors group-hover:bg-white/[0.06]" />}
+                        <item.icon className={cn('relative h-[17px] w-[17px] shrink-0 transition-colors', isActive ? 'text-sky-300' : 'text-white/45 group-hover:text-white/80')} strokeWidth={isActive ? 2.2 : 1.9} />
+                        <span className={cn('relative min-w-0', isActive ? 'text-white' : 'text-white/65 group-hover:text-white')}>{label(item.label)}</span>
                       </>
                     )}
                   </NavLink>
@@ -162,7 +166,7 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
         ))}
 
         <div>
-          {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" /> : <p className="mb-1 px-2.5 text-[11px] font-medium text-faint">Tools</p>}
+          {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-white/10" /> : <p className="mb-1.5 px-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/35">Tools</p>}
           <button
             onClick={() => {
               onNavigate?.();
@@ -170,24 +174,24 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
             }}
             title={collapsed ? 'Health assistant' : undefined}
             aria-label="Health assistant"
-            className={cn('group relative flex h-8 w-full items-center gap-2.5 rounded-md text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle/70 hover:text-fg', collapsed ? 'justify-center' : 'px-2.5')}
+            className={cn('group relative flex h-9 w-full items-center gap-3 rounded-lg text-[13.5px] font-medium text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white', collapsed ? 'justify-center' : 'px-3')}
           >
-            <Sparkles className="relative h-4 w-4 shrink-0 text-muted group-hover:text-fg-2" strokeWidth={1.9} />
-            {label('Health assistant')}
-            {!collapsed && <span className="kbd ml-auto">{modKey()} J</span>}
+            <span className="bg-brand relative flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md text-white"><Sparkles className="h-3 w-3" /></span>
+            {label('Assistant')}
+            {!collapsed && <span className="ml-auto whitespace-nowrap rounded border border-white/10 bg-white/5 px-1 font-mono text-[10.5px] text-white/45">{modKey()} J</span>}
           </button>
         </div>
       </nav>
 
       {collapsed && onNavigate === undefined && (
         <div className="flex justify-center pb-2">
-          <IconButton label="Expand sidebar" onClick={toggleSidebar}>
+          <IconButton label="Expand sidebar" onClick={toggleSidebar} className="text-white/50 hover:bg-white/10 hover:text-white">
             <ChevronsRight className="h-4 w-4" />
           </IconButton>
         </div>
       )}
 
-      <div className={cn('border-t border-line', collapsed ? 'p-2' : 'p-3')}>
+      <div className={cn('relative border-t border-white/[0.06]', collapsed ? 'p-2' : 'p-3')}>
         {user ? (
           <Dropdown
             align="left"
@@ -196,22 +200,22 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
             trigger={(open) => (
               <button
                 title={collapsed ? user.profile.full_name : undefined}
-                className={cn('flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-subtle', open && 'bg-subtle', collapsed && 'justify-center')}
+                className={cn('flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition-colors hover:bg-white/[0.06]', open && 'bg-white/[0.08]', collapsed && 'justify-center')}
               >
                 <span className="relative">
                   <Avatar name={user.profile.full_name} size="sm" />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-panel bg-success" aria-hidden />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0B1634] bg-emerald-400" aria-hidden />
                 </span>
                 {!collapsed && (
                   <>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-fg">
+                      <span className="block truncate text-[13px] font-semibold text-white">
                         {user.userType === 'doctor' ? 'Dr. ' : ''}
                         {user.profile.full_name}
                       </span>
-                      <span className="block truncate text-xs capitalize text-muted">{user.userType}</span>
+                      <span className="block truncate text-xs capitalize text-white/45">{user.userType}</span>
                     </span>
-                    <ChevronsUpDown className="h-4 w-4 text-faint" />
+                    <ChevronsUpDown className="h-4 w-4 text-white/35" />
                   </>
                 )}
               </button>
@@ -248,9 +252,9 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
         ) : (
           !loading &&
           !collapsed && (
-            <div className="rounded-lg border border-line bg-subtle/60 p-3">
-              <p className="text-[13px] font-medium text-fg">Ready to book?</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted">A free account lets you request times and track confirmations.</p>
+            <div className="rounded-xl bg-white/[0.06] p-3 ring-1 ring-white/10">
+              <p className="text-[13px] font-semibold text-white">Ready to book?</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-white/55">A free account lets you request times and track confirmations.</p>
               <ButtonLink to="/signup" onClick={onNavigate} size="sm" className="mt-3 w-full">
                 Create account
               </ButtonLink>
@@ -270,7 +274,7 @@ export function Sidebar() {
       initial={false}
       animate={{ width: sidebarCollapsed ? 64 : 240 }}
       transition={{ type: 'spring', stiffness: 420, damping: 42 }}
-      className="fixed inset-y-0 left-0 z-40 hidden overflow-hidden border-r border-line bg-panel lg:block"
+      className="sidebar-deep fixed inset-y-0 left-0 z-40 hidden overflow-hidden lg:block"
     >
       <SidebarContent collapsed={sidebarCollapsed} />
     </motion.aside>
@@ -438,9 +442,9 @@ export function Topbar() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-              className="absolute inset-y-0 left-0 w-72 border-r border-line bg-panel shadow-pop"
+              className="sidebar-deep absolute inset-y-0 left-0 w-72 shadow-pop"
             >
-              <IconButton label="Close navigation" onClick={() => setMobileOpen(false)} className="absolute right-3 top-3 z-10">
+              <IconButton label="Close navigation" onClick={() => setMobileOpen(false)} className="absolute right-3 top-4 z-10 text-white/60 hover:bg-white/10 hover:text-white">
                 <X className="h-4 w-4" />
               </IconButton>
               <SidebarContent onNavigate={() => setMobileOpen(false)} />

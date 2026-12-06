@@ -98,7 +98,11 @@
 
 @layer components {
   .panel {
-    @apply rounded-xl border border-line bg-panel shadow-xs;
+    @apply rounded-2xl border border-line bg-panel;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 30px -22px rgb(16 24 40 / 0.28);
+  }
+  :root[data-theme='dark'] .panel {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 14px 34px -24px rgb(0 0 0 / 0.7);
   }
   .input {
     @apply block h-9 w-full rounded-md border border-line bg-panel px-3 text-[13.5px] text-fg shadow-xs outline-none
@@ -192,6 +196,23 @@
   .grid-lines-light {
     background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
     background-size: 56px 56px;
+  }
+  /* Larger, softer inputs on sign-in / sign-up */
+  .auth-form .input {
+    @apply h-11 rounded-[10px] bg-canvas/60 text-[14.5px] hover:bg-panel focus:bg-panel;
+  }
+  .auth-form .label {
+    @apply text-[13px] font-semibold text-fg;
+  }
+  /* Deep navy app sidebar with a faint grid, same in both themes */
+  .sidebar-deep {
+    background-color: #0b1634;
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 30%),
+      linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    background-size: auto, 28px 28px, 28px 28px;
+    box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.06);
   }
   .lift {
     @apply transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgb(16_24_40/0.35)];

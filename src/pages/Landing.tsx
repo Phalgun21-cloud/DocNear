@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'motion/react';
 import {
   Activity,
@@ -20,9 +20,8 @@ import {
   HeartPulse,
   KeyRound,
   Lock,
-  MapPin,
   MessageCircleHeart,
-  Search,
+  UserPlus,
   ShieldCheck,
   Smile,
   Sparkles,
@@ -33,6 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useSpecializations } from '../hooks/useSpecializations';
+import { supabase } from '../lib/supabase';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useUI } from '../contexts/UIContext';
 import { PATIENT_FAQ } from '../lib/faq';
@@ -139,122 +139,149 @@ function FloatCard({ children, className }: { children: ReactNode; className?: s
 
 /* ================================================================== hero */
 
-function Hero() {
-  const navigate = useNavigate();
-  const { specializations } = useSpecializations();
-  const [spec, setSpec] = useState('');
-  const [where, setWhere] = useState('');
+/** Live, non-identifying facts about the directory for the hero panel. */
+function useDirectoryFacts() {
+  const [facts, setFacts] = useState<{ doctors: number; accepting: number; rating: number | null; reviews: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from('doctor_directory')
+      .select('is_available, review_count, avg_rating')
+      .limit(1000)
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const rows = data as { is_available: boolean; review_count: number; avg_rating: number | string }[];
+        const reviews = rows.reduce((n, r) => n + r.review_count, 0);
+        const rating = reviews ? rows.reduce((n, r) => n + Number(r.avg_rating) * r.review_count, 0) / reviews : null;
+        setFacts({ doctors: rows.length, accepting: rows.filter((r) => r.is_available).length, rating, reviews });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return facts;
+}
 
-  const onSearch = (e: FormEvent) => {
-    e.preventDefault();
-    const p = new URLSearchParams();
-    if (spec) p.set('spec', spec);
-    if (where.trim()) p.set('q', where.trim());
-    navigate(`/doctors${p.toString() ? `?${p}` : ''}`);
-  };
+const HERO_POINTS = [
+  { icon: Clock3, t: 'Real availability', d: 'Open times come straight from each clinic’s published working hours and existing bookings.' },
+  { icon: BadgeCheck, t: 'Confirmed by the doctor', d: 'Every request is reviewed by the doctor, and you’re notified the moment they respond.' },
+  { icon: KeyRound, t: 'A private visit code', d: 'Show your six-digit code at the clinic. It closes the visit and unlocks your review.' },
+];
+
+function Hero() {
+  const { specializations } = useSpecializations();
+  const facts = useDirectoryFacts();
+  const stat = (v: number | string | null | undefined) => (v === null || v === undefined ? '—' : v);
 
   return (
     <SpotlightArea className="mesh noise relative -mt-16 overflow-hidden pt-16" size={640}>
       <Aurora />
       <GridBeams />
       <FloatingSymbols />
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-36 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:pb-44 lg:pt-16">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-32 pt-12 sm:px-6 lg:grid-cols-[1.12fr_1fr] lg:gap-14 lg:px-8 lg:pb-40 lg:pt-16">
         <div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
-            <Eyebrow>Free for patients · Confirmed by real doctors</Eyebrow>
+            <Eyebrow>Appointment booking for patients and independent clinics</Eyebrow>
           </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease }} className="display mt-6 text-[42px] leading-[1.05] sm:text-[56px] lg:text-[60px]">
-            Find the right doctor. <span className="text-brand">Book with confidence.</span>
+          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease }} className="display mt-6 text-[40px] leading-[1.06] [text-wrap:balance] sm:text-[50px] lg:text-[54px]">
+            See a doctor <span className="text-brand">without the phone queue.</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease }} className="mt-6 max-w-xl text-[17px] leading-[1.7] text-muted">
-            Search by specialty or location, compare verified profiles and request a time from the doctor’s own calendar. You get a confirmation, not a call-back.
+            DocNear lets doctors publish the hours they actually work, so patients can request a time that is genuinely free. The doctor confirms it, and both of you can follow the appointment from request to visit.
           </motion.p>
 
-          <motion.form
-            onSubmit={onSearch}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2, ease }}
-            className="mt-8 grid max-w-xl grid-cols-1 gap-2 rounded-2xl border border-line bg-panel p-2 shadow-[0_24px_50px_-28px_rgb(29_78_216/0.45)] sm:grid-cols-[1.1fr_1fr_auto]"
-          >
-            <label className="group relative flex items-center rounded-xl px-3 transition-colors focus-within:bg-subtle hover:bg-subtle/70">
-              <Stethoscope className="h-4 w-4 shrink-0 text-accent" />
-              <span className="sr-only">Specialty</span>
-              <select value={spec} onChange={(e) => setSpec(e.target.value)} className="h-12 w-full cursor-pointer appearance-none bg-transparent pl-2.5 text-[14.5px] text-fg outline-none focus-visible:!shadow-none">
-                <option value="">Any specialty</option>
-                {specializations.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="relative flex items-center rounded-xl px-3 transition-colors focus-within:bg-subtle hover:bg-subtle/70 sm:border-l sm:border-line">
-              <MapPin className="h-4 w-4 shrink-0 text-accent-2" />
-              <span className="sr-only">City, area or doctor name</span>
-              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="City or doctor name" className="h-12 w-full bg-transparent pl-2.5 text-[14.5px] text-fg outline-none placeholder:text-faint focus-visible:!shadow-none" />
-            </label>
-            <button type="submit" className="bg-brand group inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[14.5px] font-semibold text-white shadow-[0_10px_24px_-12px_rgb(29_78_216/0.8)] transition-[transform,filter] hover:brightness-110 active:scale-[0.98]">
-              <Search className="h-4 w-4" />
-              Search
-            </button>
-          </motion.form>
-
-          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.35 }} className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] text-fg-2">
-            {[
-              { icon: BadgeCheck, t: 'Verified profiles' },
-              { icon: Clock3, t: 'Live availability' },
-              { icon: Lock, t: 'Private by design' },
-            ].map((x) => (
-              <li key={x.t} className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success-text">
-                  <x.icon className="h-3.5 w-3.5" />
+          <motion.ul initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.18, ease }} className="mt-8 space-y-4">
+            {HERO_POINTS.map((p) => (
+              <li key={p.t} className="group flex gap-3.5">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-panel text-accent shadow-xs ring-1 ring-line transition-colors group-hover:bg-accent group-hover:text-white group-hover:ring-accent">
+                  <p.icon className="h-[18px] w-[18px]" />
                 </span>
-                {x.t}
+                <span>
+                  <span className="block text-[15px] font-semibold text-fg">{p.t}</span>
+                  <span className="block text-[14px] leading-relaxed text-muted">{p.d}</span>
+                </span>
               </li>
             ))}
           </motion.ul>
+
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.26, ease }} className="mt-9 flex flex-wrap items-center gap-3">
+            <Link
+              to="/signup"
+              className="bg-brand group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-xl px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgb(29_78_216/0.9)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" aria-hidden />
+              Create free account
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <Link to="/login" className="inline-flex h-12 items-center rounded-xl border border-line bg-panel/80 px-5 text-[15px] font-semibold text-fg backdrop-blur transition-colors hover:border-line-strong hover:bg-panel">
+              Sign in
+            </Link>
+          </motion.div>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.34 }} className="mt-4 text-[13.5px] text-muted">
+            Are you a doctor?{' '}
+            <Link to="/signup/doctor" className="font-semibold text-accent-text hover:underline">
+              List your practice for free
+            </Link>
+          </motion.p>
         </div>
 
-        {/* Visual */}
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.1, ease }} className="relative mx-auto w-full max-w-[460px]">
-          <div className="absolute -inset-6 animate-spin-slow rounded-full border-2 border-dashed border-accent/20" aria-hidden />
-          <div className="bg-brand absolute -right-4 -top-4 h-40 w-40 rounded-[40px] opacity-90" aria-hidden />
+        {/* At a glance */}
+        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease }} className="relative mx-auto w-full max-w-[480px]">
+          <div className="absolute -inset-5 animate-spin-slow rounded-[44px] border-2 border-dashed border-accent/15" aria-hidden />
+          <div className="bg-brand absolute -right-5 -top-5 h-36 w-36 rounded-[36px] opacity-90" aria-hidden />
           <div className="absolute -bottom-6 -left-6 h-32 w-32 rounded-full bg-accent-2/20" aria-hidden />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[36px] border-[6px] border-panel bg-gradient-to-br from-accent-soft to-success-soft shadow-[0_40px_80px_-40px_rgb(16_24_40/0.55)]">
-            <Img photo={PHOTOS.hero} w={460} h={575} priority />
-          </div>
 
-          <FloatCard className="-left-4 top-10 animate-float sm:-left-12">
-            <div className="flex items-center gap-3">
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-success-soft text-success-text">
-                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-success/30" />
-                <Check className="relative h-4 w-4" strokeWidth={3} />
-              </span>
-              <div>
-                <p className="text-[13px] font-semibold text-fg">Appointment confirmed</p>
-                <p className="text-[11.5px] text-muted">Thursday · 10:30 AM</p>
-              </div>
-            </div>
-          </FloatCard>
-
-          <FloatCard className="-right-2 bottom-24 animate-float-slow [animation-delay:-3s] sm:-right-10">
-            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-muted">
-              <CalendarDays className="h-3.5 w-3.5 text-accent" /> Open this week
-            </p>
-            <div className="mt-2 grid grid-cols-3 gap-1">
-              {['9:00', '10:30', '2:15'].map((t, i) => (
-                <span key={t} className={cn('rounded-md px-2 py-1 text-center text-[11.5px] font-semibold tabular-nums', i === 1 ? 'bg-accent text-white' : 'bg-subtle text-fg-2')}>
-                  {t}
+          <div className="relative overflow-hidden rounded-[28px] border border-line bg-panel/95 shadow-[0_40px_80px_-40px_rgb(16_24_40/0.5)] backdrop-blur">
+            <div className="flex items-center justify-between border-b border-line px-6 py-4">
+              <p className="font-display text-[15px] font-bold text-fg">DocNear at a glance</p>
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-success/60" />
+                  <span className="relative h-2 w-2 rounded-full bg-success" />
                 </span>
-              ))}
+                Live figures
+              </span>
             </div>
-          </FloatCard>
 
-          <FloatCard className="-bottom-5 left-8 animate-float [animation-delay:-1.5s]">
-            <p className="text-[11px] font-medium text-muted">Your visit code</p>
-            <p className="mt-0.5 font-mono text-[17px] font-semibold tracking-[0.25em] text-fg">482 915</p>
-          </FloatCard>
+            <dl className="grid grid-cols-3 divide-x divide-line border-b border-line">
+              {[
+                { k: 'Doctors listed', v: stat(facts?.doctors) },
+                { k: 'Accepting now', v: stat(facts?.accepting) },
+                { k: 'Specialties', v: stat(specializations.length || null) },
+              ].map((x) => (
+                <div key={x.k} className="px-4 py-5 text-center">
+                  <dd className="font-display text-[28px] font-bold leading-none tracking-tight text-fg">{x.v}</dd>
+                  <dt className="mt-1.5 text-[12px] text-muted">{x.k}</dt>
+                </div>
+              ))}
+            </dl>
+
+            <div className="px-6 py-5">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-faint">After you sign up</p>
+              <ol className="relative mt-4 space-y-4 before:absolute before:bottom-3 before:left-[13px] before:top-3 before:w-px before:bg-gradient-to-b before:from-accent before:to-accent-2">
+                {[
+                  { t: 'Create your account', d: 'Name, email and phone. Takes about a minute.' },
+                  { t: 'Choose a doctor', d: 'Compare fees, experience, location and reviews.' },
+                  { t: 'Request a time', d: 'The slot is held while the doctor confirms.' },
+                ].map((step, i) => (
+                  <li key={step.t} className="relative flex gap-3.5">
+                    <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-panel text-[12px] font-bold text-accent ring-2 ring-accent/30">{i + 1}</span>
+                    <span>
+                      <span className="block text-[14px] font-semibold text-fg">{step.t}</span>
+                      <span className="block text-[13px] text-muted">{step.d}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-subtle/50 px-6 py-3.5 text-[12.5px]">
+              <span className="inline-flex items-center gap-1.5 text-fg-2">
+                <ShieldCheck className="h-4 w-4 text-success" /> Free for patients
+              </span>
+              <span className="text-muted">{facts?.rating ? `Rated ${facts.rating.toFixed(1)}/5 across ${facts.reviews} completed visits` : 'Reviews come only from completed visits'}</span>
+            </div>
+          </div>
         </motion.div>
       </div>
       <Waves className="bottom-0" />
@@ -262,41 +289,93 @@ function Hero() {
   );
 }
 
-/* ============================================================ highlights */
+/* ============================================================ what is it */
 
-function Highlights() {
-  const { specializations } = useSpecializations();
-  const items = [
-    { icon: Users, v: 'Free', t: 'for patients, always' },
-    { icon: Stethoscope, v: specializations.length ? `${specializations.length}` : '12', t: 'medical specialties' },
-    { icon: CalendarCheck2, v: 'Real-time', t: 'availability from clinics' },
-    { icon: ShieldCheck, v: 'Private', t: 'records, by design' },
+function About() {
+  const audiences = [
+    {
+      icon: Users,
+      tone: 'from-blue-600 to-sky-500',
+      glow: 'bg-blue-500/20',
+      title: 'For patients',
+      lead: 'Find a doctor you trust and book a time that suits you.',
+      points: ['Free account, no card required', 'Browse verified doctors once signed in', 'Live availability and instant updates', 'A private visit code for every confirmed visit'],
+      cta: { to: '/signup/patient', label: 'Create patient account' },
+    },
+    {
+      icon: Stethoscope,
+      tone: 'from-teal-600 to-emerald-500',
+      glow: 'bg-emerald-500/20',
+      title: 'For doctors and clinics',
+      lead: 'Fill your calendar without adding work for your front desk.',
+      points: ['Free listing with a public profile', 'Weekly hours turned into bookable slots', 'Accept or decline requests in one click', 'Insights on bookings and completed visits'],
+      cta: { to: '/signup/doctor', label: 'List your practice' },
+    },
   ];
+  const journey = ['Create account', 'Sign in', 'Find a doctor', 'Request a time', 'Visit'];
   return (
-    <div className="relative z-10 mx-auto -mt-20 max-w-5xl px-4 sm:px-6 lg:px-8">
-      <motion.div {...reveal} className="grid grid-cols-2 overflow-hidden rounded-3xl border border-line bg-panel shadow-[0_30px_60px_-36px_rgb(16_24_40/0.4)] lg:grid-cols-4">
-        {items.map((x, i) => (
-          <div key={x.t} className={cn('group flex items-center gap-3.5 p-5 transition-colors hover:bg-subtle/60 sm:p-6', i % 2 === 0 && 'border-r border-line', i < 2 && 'border-b border-line lg:border-b-0', i === 1 && 'lg:border-r')}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-              <x.icon className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="whitespace-nowrap font-display text-[16px] font-bold tracking-tight text-fg sm:text-[19px]">{x.v}</p>
-              <p className="text-[12.5px] leading-snug text-muted">{x.t}</p>
-            </div>
-          </div>
-        ))}
-      </motion.div>
-    </div>
+    <section id="about" className="relative scroll-mt-16 overflow-hidden pb-8 pt-24 lg:pt-32">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          center
+          eyebrow="What is DocNear"
+          title={<>One place for patients and doctors to <span className="text-brand">meet, book and follow up</span></>}
+          lead="DocNear is an appointment platform. Patients find verified doctors and book times that are genuinely open. Doctors publish their hours and manage requests without a phone queue. Both sides see every step."
+        />
+        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {audiences.map((a, i) => (
+            <motion.div key={a.title} {...stagger(i)} className="group relative rounded-[28px] bg-gradient-to-br from-line via-line to-line p-px transition-[background] duration-500 hover:from-accent/60 hover:via-sky-400/40 hover:to-accent-2/60">
+              <div className="relative h-full overflow-hidden rounded-[27px] bg-panel p-7 sm:p-9">
+                <div className={cn('absolute -right-16 -top-16 h-48 w-48 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-125', a.glow)} aria-hidden />
+                <div className="pattern-plus pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom_left,black,transparent_55%)]" aria-hidden />
+                <span className={cn('relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105', a.tone)}>
+                  <a.icon className="h-6 w-6" />
+                </span>
+                <h3 className="relative mt-6 font-display text-[24px] font-bold tracking-tight text-fg">{a.title}</h3>
+                <p className="relative mt-2 text-[15.5px] leading-[1.6] text-muted">{a.lead}</p>
+                <ul className="relative mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {a.points.map((p) => (
+                    <li key={p} className="flex items-start gap-2.5 text-[14px] leading-snug text-fg-2">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success-text">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                <Link to={a.cta.to} className="relative mt-8 inline-flex items-center gap-2 text-[15px] font-semibold text-accent-text">
+                  {a.cta.label}
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft transition-all group-hover:translate-x-1 group-hover:bg-accent group-hover:text-white">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.ol {...stagger(2)} className="relative mx-auto mt-14 flex max-w-4xl flex-wrap items-center justify-center gap-y-3">
+          {journey.map((j, i) => (
+            <li key={j} className="flex items-center">
+              <span className={cn('inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold', i < 2 ? 'border-accent/30 bg-accent-soft text-accent-text' : 'border-line bg-panel text-fg-2')}>
+                <span className={cn('flex h-5 w-5 items-center justify-center rounded-full text-[11px] text-white', i < 2 ? 'bg-accent' : 'bg-line-strong')}>{i + 1}</span>
+                {j}
+              </span>
+              {i < journey.length - 1 && <span className="mx-2 h-px w-6 bg-gradient-to-r from-accent/60 to-accent-2/60 sm:w-10" aria-hidden />}
+            </li>
+          ))}
+        </motion.ol>
+      </div>
+    </section>
   );
 }
 
 /* ============================================================ how to find */
 
 const STEPS = [
-  { icon: UserRoundSearch, t: 'Tell us what you need', d: 'Search by specialty, a doctor’s name or your city. Not sure who to see? Ask the health assistant.', tip: 'Tip: use “Near me” to sort by distance' },
-  { icon: BadgeCheck, t: 'Compare verified profiles', d: 'Qualifications, experience, consultation fee, clinic address and reviews from completed visits.', tip: 'Fees are always shown upfront' },
-  { icon: CalendarCheck2, t: 'Pick a time that’s truly open', d: 'Choose a slot from the doctor’s live calendar and add a short note. The time is held for you instantly.', tip: 'No double bookings, ever' },
+  { icon: UserPlus, t: 'Create your free account', d: 'Sign up in about a minute with your name, email and phone. Patients never pay to use DocNear.', tip: 'No card or insurance details needed' },
+  { icon: UserRoundSearch, t: 'Find the right doctor', d: 'Once you’re signed in, filter by specialty, fee, rating or distance and compare verified profiles.', tip: 'Not sure who to see? Ask the assistant' },
+  { icon: CalendarCheck2, t: 'Request an open time', d: 'Pick a slot from the doctor’s live calendar and add a short note. The time is held for you instantly.', tip: 'No double bookings, ever' },
   { icon: KeyRound, t: 'Get confirmed and visit', d: 'The doctor confirms, you receive a private visit code, and you show it at the clinic.', tip: 'Leave a review afterwards' },
 ];
 
@@ -313,7 +392,7 @@ function HowItWorks() {
       <div className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]" aria-hidden />
       <Heartbeat className="top-[62%] hidden lg:block" opacity={0.22} />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle center eyebrow="How it works" title={<>How to find and book a doctor <span className="text-brand">in four steps</span></>} lead="From the first search to the visit itself, every step is clear, quick and on your terms." />
+        <SectionTitle center eyebrow="How it works" title={<>From sign-up to your visit <span className="text-brand">in four steps</span></>} lead="DocNear keeps every stage clear: you always know whether your appointment is requested, confirmed or done." />
 
         <div ref={ref} className="relative mt-16">
           {/* Flow line (desktop) */}
@@ -350,8 +429,8 @@ function HowItWorks() {
         </div>
 
         <motion.div {...reveal} className="mt-14 flex flex-wrap items-center justify-center gap-3">
-          <ButtonLink to="/doctors" size="lg" icon={<Search className="h-4 w-4" />}>
-            Start your search
+          <ButtonLink to="/signup/patient" size="lg" icon={<UserPlus className="h-4 w-4" />}>
+            Create free account
           </ButtonLink>
           <button onClick={() => setAssistantOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm font-medium text-fg transition-colors hover:border-line-strong hover:bg-subtle">
             <Sparkles className="h-4 w-4 text-accent" /> Not sure? Ask the assistant
@@ -366,19 +445,19 @@ function HowItWorks() {
 
 function Specialties() {
   const { specializations, loading } = useSpecializations();
-  const tiles: { key: string; name: string; description: string | null; to: string }[] = specializations.length
-    ? specializations.map((s) => ({ key: s.id, name: s.name, description: s.description, to: `/doctors?spec=${s.id}` }))
+  const tiles: { key: string; name: string; description: string | null }[] = specializations.length
+    ? specializations.map((s) => ({ key: s.id, name: s.name, description: s.description }))
     : loading
       ? []
-      : FALLBACK_SPECIALTIES.map((s) => ({ key: s.name, name: s.name, description: s.description, to: `/doctors?q=${encodeURIComponent(s.name)}` }));
+      : FALLBACK_SPECIALTIES.map((s) => ({ key: s.name, name: s.name, description: s.description }));
   return (
     <SpotlightArea className="relative overflow-hidden border-y border-line bg-panel py-24 lg:py-32" color="rgb(var(--accent-2) / 0.10)" size={700}>
       <GridBeams mask="linear-gradient(to bottom, black, transparent 75%)" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionTitle eyebrow="Specialties" title="Care for every part of life" lead="Start with the kind of care you need. Each specialty opens a filtered list you can sort by fee, rating or distance." />
-          <ButtonLink to="/doctors" variant="secondary" icon={<ArrowRight className="h-4 w-4" />} className="flex-row-reverse">
-            All specialties
+          <SectionTitle eyebrow="Specialties" title="Care for every part of life" lead="Verified doctors across twelve specialties. Once you’re signed in, filter by any of them and sort by fee, rating or distance." />
+          <ButtonLink to="/signup/patient" variant="secondary" icon={<ArrowRight className="h-4 w-4" />} className="flex-row-reverse">
+            Join to browse doctors
           </ButtonLink>
         </div>
         <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -388,17 +467,14 @@ function Specialties() {
                 const Icon = SPECIALTY_ICONS[s.name] ?? Activity;
                 return (
                   <motion.div key={s.key} {...stagger(i % 4)}>
-                    <Link to={s.to} className="lift group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas p-5 hover:border-accent/30">
+                    <div className="lift group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas p-5 hover:border-accent/30">
                       <span className="bg-brand absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100" aria-hidden />
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-panel text-accent shadow-xs ring-1 ring-line transition-all duration-300 group-hover:bg-accent group-hover:text-white group-hover:ring-accent">
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="mt-4 font-display text-[15.5px] font-bold tracking-tight text-fg">{s.name}</span>
                       <span className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted">{s.description}</span>
-                      <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[12.5px] font-semibold text-accent-text opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
-                        Find doctors <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </Link>
+                    </div>
                   </motion.div>
                 );
               })}
@@ -457,7 +533,7 @@ function Features() {
           title={<>No more phone tag with <span className="text-brand">the front desk</span></>}
           lead="Every open time on DocNear comes straight from the practice’s own working hours and live bookings. What you see is what you can book, day or night."
           points={['Browse open times for the next few weeks at a glance', 'Your request holds the slot so nobody else can take it', 'Fees, address and qualifications listed on every profile']}
-          link={{ to: '/doctors', label: 'Browse open times' }}
+          link={{ to: '/signup/patient', label: 'Get started for free' }}
           overlay={
             <FloatCard className="-bottom-8 right-4 w-56 animate-float sm:-right-6">
               <p className="text-[11.5px] font-medium text-muted">Thursday · 30-min visits</p>
@@ -545,8 +621,8 @@ function AssistantCallout() {
               </motion.div>
             ))}
             <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.6 }} className="flex justify-end">
-              <Link to="/doctors" className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[12.5px] font-medium text-white ring-1 ring-white/25 transition-colors hover:bg-white/25">
-                See dermatologists <ArrowRight className="h-3.5 w-3.5" />
+              <Link to="/signup/patient" className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[12.5px] font-medium text-white ring-1 ring-white/25 transition-colors hover:bg-white/25">
+                Join to book a dermatologist <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </motion.div>
           </div>
@@ -768,13 +844,13 @@ function Closing() {
         <div className="absolute -left-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" aria-hidden />
         <div className="relative">
           <h2 className="display mx-auto max-w-2xl text-[32px] leading-[1.1] text-white sm:text-[46px]">Your health deserves a better way to book.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-[16.5px] leading-[1.7] text-white/80">It takes about a minute to create a free account. Find a doctor, request a time and get confirmed, all in one place.</p>
+          <p className="mx-auto mt-5 max-w-xl text-[16.5px] leading-[1.7] text-white/80">Create your free account in about a minute. Then find a doctor, request a time and get confirmed, all in one place.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link to="/doctors" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-accent shadow-lg transition-transform hover:-translate-y-0.5">
-              <Search className="h-4 w-4" /> Find a doctor
+            <Link to="/signup" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-accent shadow-lg transition-transform hover:-translate-y-0.5">
+              <UserPlus className="h-4 w-4" /> Create free account
             </Link>
-            <Link to="/signup/patient" className="inline-flex h-12 items-center rounded-xl px-6 text-[15px] font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10">
-              Create free account
+            <Link to="/login" className="inline-flex h-12 items-center rounded-xl px-6 text-[15px] font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10">
+              Sign in
             </Link>
           </div>
         </div>
@@ -791,7 +867,7 @@ export default function Landing() {
   return (
     <div className="overflow-x-clip">
       <Hero />
-      <Highlights />
+      <About />
       <HowItWorks />
       <Specialties />
       <Features />

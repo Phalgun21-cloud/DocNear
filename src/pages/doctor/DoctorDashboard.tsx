@@ -7,9 +7,11 @@ import { useToast } from '../../contexts/ToastContext';
 import { useDoctorAppointments } from '../../hooks/useDoctorAppointments';
 import { addDays, formatDate, formatTime, isPastInTimeZone } from '../../lib/dates';
 import { friendlyError } from '../../lib/errors';
+import { heroButton } from '../../lib/styles';
 import { patientMeta } from '../../lib/appointments';
 import { Alert, Avatar, Button, ButtonLink, Card, CardHeader, EmptyState, PageLoader } from '../../components/ui';
-import { PageHeader, Segmented, Switch } from '../../components/fx';
+import { Segmented, Switch } from '../../components/fx';
+import { DashboardHero } from '../../components/DashboardHero';
 import { AreaChart, ChartLegend, Donut, KpiCard, ProgressRing, TrendBadge } from '../../components/charts';
 import { acceptanceRate, dailySeries, monthLabel, monthlySeries, shiftMonth, shortDate, showUpRate, statusCounts } from '../../lib/analytics';
 import { formatCurrency } from '../../lib/format';
@@ -96,19 +98,61 @@ export default function DoctorDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <DashboardHero
+        eyebrow={
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+            {formatDate(today, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })}
+          </>
+        }
         title={`Good day, Dr. ${user.profile.full_name.split(' ').slice(-1)[0]}`}
-        description={formatDate(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+        description={
+          requests.length
+            ? `${requests.length} ${requests.length === 1 ? 'request is' : 'requests are'} waiting for you, and ${todays.length} ${todays.length === 1 ? 'visit is' : 'visits are'} on today’s agenda.`
+            : `You’re all caught up. ${todays.length ? `${todays.length} ${todays.length === 1 ? 'visit is' : 'visits are'} on today’s agenda.` : 'No visits on today’s agenda yet.'}`
+        }
         actions={
           <>
-            <label className="flex h-9 cursor-pointer items-center gap-2.5 rounded-md border border-line bg-panel px-3 text-[13px] shadow-xs">
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-xl bg-white/15 px-3.5 text-[13px] font-semibold ring-1 ring-white/25 backdrop-blur">
               <Switch checked={doctor.is_available} disabled={toggling} onChange={(v) => void toggleAvailability(v)} label="Accepting new bookings" />
-              <span className={doctor.is_available ? 'font-medium text-fg' : 'text-muted'}>{doctor.is_available ? 'Accepting bookings' : 'Bookings paused'}</span>
+              {doctor.is_available ? 'Accepting bookings' : 'Bookings paused'}
             </label>
-            <ButtonLink to="/doctor/appointments" variant="secondary" icon={<CalendarDays className="h-4 w-4" />}>
-              Appointments
-            </ButtonLink>
+            <Link to="/doctor/appointments" className={heroButton.primary}>
+              <CalendarDays className="h-4 w-4" /> Appointments
+            </Link>
+            <Link to="/doctor/schedule" className={heroButton.ghost}>
+              <Clock className="h-4 w-4" /> Working hours
+            </Link>
           </>
+        }
+        aside={
+          <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur-md">
+            <p className="text-[11.5px] font-semibold uppercase tracking-wider text-white/60">Next up today</p>
+            {nextToday ? (
+              <button onClick={() => setSelectedId(nextToday.id)} className="mt-2 flex w-full items-center gap-3 text-left">
+                <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-blue-700">
+                  <span className="text-[13px] font-bold leading-none tabular-nums">{formatTime(nextToday.appointment_time).split(' ')[0]}</span>
+                  <span className="text-[9px] font-semibold uppercase">{formatTime(nextToday.appointment_time).split(' ')[1] ?? ''}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[14px] font-semibold">{nextToday.patients?.profiles?.full_name ?? 'Patient'}</span>
+                  <span className="block truncate text-[12px] text-white/70">{nextToday.symptoms || 'No reason given'}</span>
+                </span>
+              </button>
+            ) : (
+              <p className="mt-2 text-[13.5px] text-white/80">Nothing else scheduled for today.</p>
+            )}
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/15 pt-3">
+              <div>
+                <p className="font-display text-[22px] font-bold tabular-nums">{requests.length}</p>
+                <p className="text-[11.5px] text-white/65">Waiting</p>
+              </div>
+              <div>
+                <p className="font-display text-[22px] font-bold tabular-nums">{todays.length}</p>
+                <p className="text-[11.5px] text-white/65">Today</p>
+              </div>
+            </div>
+          </div>
         }
       />
 

@@ -54,3 +54,9 @@ export const panningGradient = {
   backgroundImage: 'linear-gradient(120deg, rgb(29 78 216), rgb(14 116 220), rgb(8 145 178), rgb(5 150 105), rgb(29 78 216))',
   backgroundSize: '300% 300%',
 } as const;
+
+/** Light-on-gradient button styles for use inside DashboardHero. */
+export const heroButton = {
+  primary: 'inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-blue-700 shadow-lg transition-transform hover:-translate-y-0.5',
+  ghost: 'inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10',
+} as const;
