@@ -87,8 +87,8 @@ function navFor(userType: 'patient' | 'doctor' | null): { section: string; items
 export function Logo({ compact }: { compact?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2 rounded-md" aria-label="DocNear home">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-gradient text-white shadow-[0_6px_14px_-6px_rgb(var(--accent)/0.7)]">
-        <svg viewBox="0 0 48 20" className="h-3.5 w-7" aria-hidden>
+      <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-accent text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
+        <svg viewBox="0 0 48 20" className="h-3 w-6" aria-hidden>
           <path d="M2 11h8l3-7 5 13 4-9 2 3h22" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
@@ -120,7 +120,7 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
 
   return (
     <div className="flex h-full flex-col">
-      <div className={cn('flex h-16 items-center', collapsed ? 'justify-center px-2' : 'justify-between px-4')}>
+      <div className={cn('flex h-14 items-center border-b border-line', collapsed ? 'justify-center px-2' : 'justify-between pl-4 pr-2.5')}>
         <Logo compact={collapsed} />
         {!collapsed && onNavigate === undefined && (
           <IconButton label="Collapse sidebar" onClick={toggleSidebar} className="h-7 w-7">
@@ -129,11 +129,11 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
         )}
       </div>
 
-      <nav className={cn('flex-1 space-y-5 overflow-y-auto py-2 no-scrollbar', collapsed ? 'px-2' : 'px-3')} aria-label="Main">
+      <nav className={cn('flex-1 space-y-6 overflow-y-auto py-4 no-scrollbar', collapsed ? 'px-2' : 'px-3')} aria-label="Main">
         {groups.map((g) => (
           <div key={g.section}>
-            {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" /> : <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-faint">{g.section}</p>}
-            <ul className="space-y-1">
+            {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" /> : <p className="mb-1 px-2.5 text-[11px] font-medium text-faint">{g.section}</p>}
+            <ul className="space-y-px">
               {g.items.map((item) => (
                 <li key={item.to}>
                   <NavLink
@@ -142,18 +142,16 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
                     onClick={onNavigate}
                     title={collapsed ? item.label : undefined}
                     aria-label={collapsed ? item.label : undefined}
-                    className={cn('group relative flex h-9 items-center gap-3 rounded-lg text-[13.5px] font-medium', collapsed ? 'justify-center' : 'px-2.5')}
+                    className={cn('group relative flex h-8 items-center gap-2.5 rounded-md text-[13.5px] font-medium', collapsed ? 'justify-center' : 'px-2.5')}
                   >
                     {({ isActive }) => (
                       <>
                         {isActive && (
-                          <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-lg bg-accent-soft ring-1 ring-accent/15" transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
-                            <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-brand-gradient" />
-                          </motion.span>
+                          <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-md bg-subtle shadow-[inset_0_0_0_1px_rgb(var(--line))]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
                         )}
-                        {!isActive && <span className="absolute inset-0 rounded-lg transition-colors group-hover:bg-subtle" />}
-                        <item.icon className={cn('relative h-[18px] w-[18px] shrink-0 transition-colors', isActive ? 'text-accent' : 'text-muted group-hover:text-fg')} />
-                        <span className={cn('relative min-w-0', isActive ? 'text-accent-text' : 'text-fg-2 group-hover:text-fg')}>{label(item.label)}</span>
+                        {!isActive && <span className="absolute inset-0 rounded-md transition-colors group-hover:bg-subtle/70" />}
+                        <item.icon className={cn('relative h-4 w-4 shrink-0 transition-colors', isActive ? 'text-accent' : 'text-muted group-hover:text-fg-2')} strokeWidth={isActive ? 2.2 : 1.9} />
+                        <span className={cn('relative min-w-0', isActive ? 'text-fg' : 'text-fg-2 group-hover:text-fg')}>{label(item.label)}</span>
                       </>
                     )}
                   </NavLink>
@@ -164,7 +162,7 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
         ))}
 
         <div>
-          {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" /> : <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-faint">Tools</p>}
+          {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" /> : <p className="mb-1 px-2.5 text-[11px] font-medium text-faint">Tools</p>}
           <button
             onClick={() => {
               onNavigate?.();
@@ -172,11 +170,9 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
             }}
             title={collapsed ? 'Health assistant' : undefined}
             aria-label="Health assistant"
-            className={cn('group relative flex h-9 w-full items-center gap-3 rounded-lg text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle hover:text-fg', collapsed ? 'justify-center' : 'px-2.5')}
+            className={cn('group relative flex h-8 w-full items-center gap-2.5 rounded-md text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle/70 hover:text-fg', collapsed ? 'justify-center' : 'px-2.5')}
           >
-            <span className="relative flex h-[18px] w-[18px] items-center justify-center rounded-md bg-brand-gradient text-white">
-              <Sparkles className="h-3 w-3" />
-            </span>
+            <Sparkles className="relative h-4 w-4 shrink-0 text-muted group-hover:text-fg-2" strokeWidth={1.9} />
             {label('Health assistant')}
             {!collapsed && <span className="kbd ml-auto">{modKey()} J</span>}
           </button>
@@ -252,12 +248,12 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
         ) : (
           !loading &&
           !collapsed && (
-            <div className="relative overflow-hidden rounded-xl bg-brand-gradient p-3 text-white">
-              <p className="text-[13px] font-semibold">Book in under a minute</p>
-              <p className="mt-0.5 text-xs text-white/80">Create a free account to request appointments.</p>
-              <Link to="/signup" onClick={onNavigate} className="mt-3 flex h-8 items-center justify-center rounded-md bg-white text-[13px] font-semibold text-accent transition hover:bg-white/90">
-                Get started
-              </Link>
+            <div className="rounded-lg border border-line bg-subtle/60 p-3">
+              <p className="text-[13px] font-medium text-fg">Ready to book?</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">A free account lets you request times and track confirmations.</p>
+              <ButtonLink to="/signup" onClick={onNavigate} size="sm" className="mt-3 w-full">
+                Create account
+              </ButtonLink>
             </div>
           )
         )}
@@ -266,15 +262,15 @@ function SidebarContent({ onNavigate, collapsed = false }: { onNavigate?: () => 
   );
 }
 
-/** Floating glass sidebar; collapses to an icon rail (remembered per browser). */
+/** Fixed sidebar; collapses to an icon rail (remembered per browser). */
 export function Sidebar() {
   const { sidebarCollapsed } = useUI();
   return (
     <motion.aside
       initial={false}
-      animate={{ width: sidebarCollapsed ? 72 : 248 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-      className="glass fixed bottom-3 left-3 top-3 z-40 hidden overflow-hidden rounded-2xl lg:block"
+      animate={{ width: sidebarCollapsed ? 64 : 240 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 42 }}
+      className="fixed inset-y-0 left-0 z-40 hidden overflow-hidden border-r border-line bg-panel lg:block"
     >
       <SidebarContent collapsed={sidebarCollapsed} />
     </motion.aside>
@@ -385,7 +381,7 @@ export function Topbar() {
 
   return (
     <>
-      <header className="glass sticky top-2 z-30 mx-2 mt-2 flex h-14 items-center gap-2 rounded-xl px-3 sm:top-3 sm:mx-3 sm:mt-3 sm:px-4 lg:ml-0">
+      <header className="chrome sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-4 sm:px-6">
         <IconButton label="Open navigation" onClick={() => setMobileOpen(true)} className="lg:hidden">
           <Menu className="h-4 w-4" />
         </IconButton>
@@ -395,7 +391,7 @@ export function Topbar() {
 
         <button
           onClick={() => setPaletteOpen(true)}
-          className="ml-1 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-canvas/70 px-3 text-[13px] text-faint transition-colors hover:border-line-strong hover:text-muted sm:max-w-sm"
+          className="ml-1 flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line bg-canvas px-2.5 text-[13px] text-faint transition-colors hover:border-line-strong hover:text-muted sm:max-w-sm"
         >
           <Search className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Search doctors, pages, actions…</span>
@@ -410,7 +406,7 @@ export function Topbar() {
             onClick={() => setAssistantOpen(true)}
             className="hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-fg-2 transition-colors hover:bg-subtle hover:text-fg sm:flex"
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-gradient text-white"><Sparkles className="h-3 w-3" /></span> Ask AI
+            <Sparkles className="h-4 w-4 text-muted" strokeWidth={1.9} /> Assistant
           </button>
           <IconButton label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
             <AnimatePresence mode="wait" initial={false}>

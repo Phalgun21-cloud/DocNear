@@ -329,7 +329,7 @@ export default function DoctorDashboard() {
           <CardHeader title="Profile strength" description={remaining.length ? `${checklist.length - remaining.length} of ${checklist.length} complete` : 'Your profile is complete'} />
           <div className="p-5">
             <div className="h-1.5 overflow-hidden rounded-full bg-subtle">
-              <div className="h-full rounded-full bg-brand-gradient transition-all duration-700" style={{ width: `${((checklist.length - remaining.length) / checklist.length) * 100}%` }} />
+              <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${((checklist.length - remaining.length) / checklist.length) * 100}%` }} />
             </div>
             <ul className="mt-4 space-y-2">
               {checklist.map((c) => (

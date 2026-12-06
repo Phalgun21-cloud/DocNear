@@ -6,11 +6,11 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'succ
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-fg border border-black/5 shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_16px_-8px_rgb(var(--accent)/0.7)] hover:bg-accent/90 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_10px_22px_-10px_rgb(var(--accent)/0.8)]',
+  primary: 'bg-accent text-accent-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(16_24_40/0.12)] hover:bg-accent/[0.92]',
   secondary: 'bg-panel text-fg border border-line shadow-xs hover:bg-subtle hover:border-line-strong',
   ghost: 'text-fg-2 hover:bg-subtle hover:text-fg',
   danger: 'bg-danger text-white shadow-xs hover:bg-danger/90',
-  success: 'bg-success text-white shadow-[0_6px_16px_-8px_rgb(var(--success)/0.7)] hover:bg-success/90',
+  success: 'bg-success text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(16_24_40/0.12)] hover:bg-success/90',
   soft: 'bg-accent-soft text-accent-text hover:bg-accent/15',
 };
 
@@ -35,13 +35,12 @@ export function buttonStyles(variant: ButtonVariant = 'primary', size: ButtonSiz
 
 /** Stable, muted monogram colour per name (works in light and dark). */
 const AVATAR_TONES = [
-  'bg-indigo-500/15 text-indigo-500',
-  'bg-emerald-500/15 text-emerald-600',
-  'bg-amber-500/15 text-amber-600',
-  'bg-sky-500/15 text-sky-600',
-  'bg-rose-500/15 text-rose-500',
-  'bg-violet-500/15 text-violet-500',
-  'bg-teal-500/15 text-teal-600',
+  'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+  'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  'bg-slate-500/10 text-slate-700 dark:text-slate-300',
+  'bg-sky-500/10 text-sky-700 dark:text-sky-300',
+  'bg-teal-500/10 text-teal-700 dark:text-teal-300',
+  'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
 ];
 
 export function toneFor(name: string): string {
@@ -49,3 +48,9 @@ export function toneFor(name: string): string {
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return AVATAR_TONES[h % AVATAR_TONES.length];
 }
+
+/** Slowly panning multi-colour gradient fill (pair with `animate-gradient-pan`). */
+export const panningGradient = {
+  backgroundImage: 'linear-gradient(120deg, rgb(29 78 216), rgb(14 116 220), rgb(8 145 178), rgb(5 150 105), rgb(29 78 216))',
+  backgroundSize: '300% 300%',
+} as const;

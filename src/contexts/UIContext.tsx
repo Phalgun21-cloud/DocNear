@@ -56,7 +56,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070C17' : '#F3F7FC');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A0C11' : '#F8F9FB');
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {

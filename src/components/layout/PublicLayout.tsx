@@ -10,8 +10,9 @@ import { CommandPalette } from '../CommandPalette';
 import { AIChatbot } from '../AIChatbot';
 
 const NAV = [
-  { to: '/doctors', label: 'Find doctors' },
-  { to: '/#for-doctors', label: 'For doctors' },
+  { to: '/doctors', label: 'Find a doctor' },
+  { to: '/#how-it-works', label: 'How it works' },
+  { to: '/#for-doctors', label: 'For practices' },
   { to: '/help', label: 'Help' },
 ];
 
@@ -30,10 +31,10 @@ function PublicHeader() {
   }, []);
 
   return (
-    <header className={cn('sticky top-0 z-40 border-b transition-colors duration-200', scrolled || open ? 'border-line bg-panel/85 backdrop-blur-md' : 'border-transparent bg-canvas/0')}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+    <header className={cn('sticky top-0 z-40 border-b transition-colors duration-200', scrolled || open ? 'chrome' : 'border-transparent bg-transparent')}>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:px-6 lg:px-8">
         <Logo />
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
           {NAV.map((n) =>
             n.to.includes('#') ? (
               <Link key={n.to} to={n.to} className="rounded-md px-3 py-1.5 text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle hover:text-fg">
@@ -54,7 +55,7 @@ function PublicHeader() {
             Sign in
           </ButtonLink>
           <ButtonLink to="/signup" size="sm" className="hidden sm:inline-flex">
-            Get started
+            Create account
           </ButtonLink>
           <IconButton label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)} className="md:hidden">
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -74,7 +75,7 @@ function PublicHeader() {
                 <ButtonLink to="/login" variant="secondary">
                   Sign in
                 </ButtonLink>
-                <ButtonLink to="/signup">Get started</ButtonLink>
+                <ButtonLink to="/signup">Create account</ButtonLink>
               </div>
             </nav>
           </motion.div>
@@ -95,10 +96,10 @@ function PublicFooter() {
       ],
     },
     {
-      title: 'Doctors',
+      title: 'Practices',
       links: [
         { to: '/signup/doctor', label: 'List your practice' },
-        { to: '/#for-doctors', label: 'How it works' },
+        { to: '/#for-doctors', label: 'Tools for practices' },
         { to: '/login', label: 'Doctor sign in' },
       ],
     },
@@ -106,6 +107,7 @@ function PublicFooter() {
       title: 'Support',
       links: [
         { to: '/help', label: 'Help centre' },
+        { to: '/#faq', label: 'Common questions' },
         { to: '/privacy', label: 'Privacy' },
         { to: '/terms', label: 'Terms' },
       ],
@@ -116,13 +118,15 @@ function PublicFooter() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-8">
         <div>
           <Logo />
-          <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-muted">Find trusted doctors near you, see real availability and book in under a minute.</p>
-          <p className="mt-4 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-xs text-warning-text">Not for emergencies. In an emergency, call your local emergency number.</p>
+          <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted">Appointment booking for patients and independent practices. Real hours, real confirmations, no phone queues.</p>
+          <p className="mt-5 max-w-xs border-l-2 border-warning/60 pl-3 text-xs leading-relaxed text-muted">
+            <span className="font-medium text-fg-2">Not for emergencies.</span> If you need urgent care, call your local emergency number.
+          </p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <p className="text-[13px] font-semibold text-fg">{c.title}</p>
-            <ul className="mt-3 space-y-2">
+            <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-faint">{c.title}</p>
+            <ul className="mt-4 space-y-2.5">
               {c.links.map((l) => (
                 <li key={l.label}>
                   <Link to={l.to} className="text-[13px] text-muted transition-colors hover:text-fg">
@@ -137,7 +141,7 @@ function PublicFooter() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-faint sm:flex-row sm:justify-between sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} DocNear</span>
-          <span>DocNear is a booking tool and does not provide medical advice.</span>
+          <span>DocNear arranges appointments. It does not provide medical advice, diagnosis or treatment.</span>
         </div>
       </div>
     </footer>
@@ -166,8 +170,7 @@ export function PublicLayout({ contained = true }: { contained?: boolean }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         Skip to content
       </a>
-      <div className="relative isolate flex min-h-screen flex-col">
-        <div className="ambient" aria-hidden />
+      <div className="relative isolate flex min-h-screen flex-col bg-canvas">
         <PublicHeader />
         <main id="main" className={cn('flex-1', contained && 'mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8')}>
           <AnimatePresence mode="wait" initial={false}>

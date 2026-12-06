@@ -48,16 +48,15 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         Skip to content
       </a>
-      <div className="ambient" aria-hidden />
       <Sidebar />
-      <div className={cn('flex min-h-screen flex-col transition-[padding] duration-300 ease-out', sidebarCollapsed ? 'lg:pl-[96px]' : 'lg:pl-[272px]')}>
+      <div className={cn('flex min-h-screen flex-col transition-[padding] duration-300 ease-out', sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-60')}>
         <Topbar />
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <AnimatedOutlet />
         </main>
-        <footer className="mx-auto flex w-full max-w-6xl flex-col gap-1 border-t border-line/70 px-4 py-5 text-xs text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-          <span>© {new Date().getFullYear()} DocNear · Booking tool, not medical advice.</span>
-          <span>In an emergency, call your local emergency number.</span>
+        <footer className="mx-auto flex w-full max-w-6xl flex-col gap-1 border-t border-line px-4 py-5 text-xs text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+          <span>© {new Date().getFullYear()} DocNear. Arranges appointments; does not provide medical advice.</span>
+          <span>For urgent care, call your local emergency number.</span>
         </footer>
       </div>
       <CommandPalette />

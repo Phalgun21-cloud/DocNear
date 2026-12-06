@@ -4,7 +4,6 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { env } from '../lib/env';
 import { ACCOUNT_FAQ, DOCTOR_FAQ, PATIENT_FAQ } from '../lib/faq';
 import { Accordion } from '../components/Accordion';
-import { PageHeader } from '../components/fx';
 
 export default function Help() {
   usePageTitle('Help centre');
@@ -16,12 +15,16 @@ export default function Help() {
 
   return (
     <div>
-      <PageHeader title="Help centre" description="Answers to common questions about booking, running your practice and managing your account." />
+      <header className="mb-10 max-w-2xl py-6">
+        <p className="eyebrow">Help centre</p>
+        <h1 className="display mt-3 text-[36px] leading-[1.12]">How can we help?</h1>
+        <p className="mt-4 text-[16px] leading-[1.65] text-muted">Answers about booking appointments, running your practice on DocNear and looking after your account.</p>
+      </header>
 
-      <div className="mb-8 flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-[13.5px] text-danger-text">
-        <Siren className="mt-0.5 h-4 w-4 shrink-0" />
+      <div className="mb-10 flex items-start gap-3 border-l-2 border-danger pl-4 text-[14px] text-fg-2">
+        <Siren className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
         <p>
-          <span className="font-semibold">Medical emergency?</span> DocNear is not for emergencies. Call your local emergency number or go to the nearest emergency department.
+          <span className="font-semibold text-fg">Medical emergency?</span> DocNear can’t help with urgent care. Call your local emergency number or go to the nearest emergency department.
         </p>
       </div>
 

@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string;
   readonly VITE_CURRENCY?: string;
   readonly VITE_SUPPORT_EMAIL?: string;
+  readonly VITE_SHOW_DEMO_ACCOUNTS?: string;
 }
 
 interface ImportMeta {

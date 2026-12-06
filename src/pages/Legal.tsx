@@ -14,11 +14,11 @@ function LegalPage({ title, intro, sections }: { title: string; intro: ReactNode
     'the operator of this service'
   );
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="mx-auto max-w-[44rem] py-6">
       <header className="mb-8 border-b border-line pb-6">
-        <p className="text-xs text-muted">Last updated {UPDATED}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">{title}</h1>
-        <p className="mt-3 text-[14.5px] leading-relaxed text-muted">{intro}</p>
+        <p className="eyebrow">Last updated {UPDATED}</p>
+        <h1 className="display mt-3 text-[36px] leading-[1.12]">{title}</h1>
+        <p className="mt-4 text-[16px] leading-[1.65] text-muted">{intro}</p>
       </header>
       <div className="space-y-7">
         {sections.map((s, i) => (

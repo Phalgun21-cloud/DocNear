@@ -9,17 +9,29 @@ export function CountUp({ value, decimals = 0, className, suffix = '' }: { value
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
   const [display, setDisplay] = useState(reduce ? value : 0);
-  const last = useRef(0);
+  // The number currently on screen, so an interrupted animation resumes from it.
+  const shown = useRef(reduce ? value : 0);
 
   useEffect(() => {
     if (!inView) return;
     if (reduce) {
+      shown.current = value;
       setDisplay(value);
       return;
     }
-    const from = last.current;
-    const controls = animate(from, value, { duration: from === 0 ? 0.8 : 0.4, ease: 'easeOut', onUpdate: (v) => setDisplay(v) });
-    last.current = value;
+    const from = shown.current;
+    if (from === value) {
+      setDisplay(value);
+      return;
+    }
+    const controls = animate(from, value, {
+      duration: from === 0 ? 0.8 : 0.4,
+      ease: 'easeOut',
+      onUpdate: (v) => {
+        shown.current = v;
+        setDisplay(v);
+      },
+    });
     return () => controls.stop();
   }, [inView, value, reduce]);
 

@@ -118,12 +118,11 @@ export function KpiCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.05, ease: 'easeOut' }}
-      className="panel card-hover group relative overflow-hidden p-4"
+      className="panel relative p-4"
     >
-      <span className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style={{ background: rgb(tone, 0.18) }} />
       <div className="relative flex items-center justify-between gap-2">
         <p className="text-[13px] font-medium text-muted">{label}</p>
-        {icon && <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg', iconTone[tone])}>{icon}</span>}
+        {icon && <span className={cn('flex h-7 w-7 items-center justify-center rounded-md', iconTone[tone])}>{icon}</span>}
       </div>
       <div className="relative mt-2 flex items-end justify-between gap-3">
         <p className="text-[26px] font-semibold leading-none tracking-tight text-fg">
@@ -279,7 +278,7 @@ export function Donut({ data, size = 148, thickness = 16, centerLabel = 'Total' 
   const shown = hover !== null ? data[hover] : null;
 
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-5">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90" style={{ width: size, height: size }} role="img" aria-label="Status breakdown">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--subtle))" strokeWidth={thickness} />
@@ -350,7 +349,7 @@ export function ProgressRing({ value, size = 64, thickness = 7, label }: { value
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={`url(#pr-${id})`}
+          stroke={rgb('accent')}
           strokeWidth={thickness}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -374,7 +373,7 @@ export function Meter({ label, value, max, tone = 'accent', right }: { label: st
         <span className="tabular-nums text-muted">{right ?? value}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-subtle">
-        <motion.div className="h-full rounded-full" style={{ background: tone === 'accent' ? 'linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-2)))' : rgb(tone) }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+        <motion.div className="h-full rounded-full" style={{ background: rgb(tone) }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
       </div>
     </div>
   );

@@ -5,65 +5,63 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Clinical white with a hint of blue */
-    --canvas: 243 247 252;
+    /* Paper-white canvas, ink text, one clinical blue; green only for "open / confirmed" */
+    --canvas: 248 249 251;
     --panel: 255 255 255;
-    --subtle: 238 244 250;
-    --line: 223 231 241;
-    --line-strong: 200 213 228;
-    --fg: 15 23 42;
-    --fg-2: 51 65 85;
-    --muted: 100 116 139;
-    --faint: 148 163 184;
-    /* Medical blue (primary) + health green (secondary) */
-    --accent: 37 99 235;
-    --accent-2: 16 185 129;
+    --subtle: 242 244 247;
+    --line: 229 232 237;
+    --line-strong: 207 213 222;
+    --fg: 13 18 28;
+    --fg-2: 52 61 77;
+    --muted: 99 109 126;
+    --faint: 146 154 168;
+    --accent: 29 78 216;
+    --accent-2: 4 135 95;
     --accent-fg: 255 255 255;
-    --accent-soft: 235 243 255;
-    --accent-text: 29 78 216;
-    --success: 16 185 129;
-    --success-soft: 230 250 242;
-    --success-text: 4 120 87;
-    --warning: 245 158 11;
-    --warning-soft: 255 247 230;
-    --warning-text: 180 83 9;
-    --danger: 239 68 68;
-    --danger-soft: 254 236 236;
-    --danger-text: 185 28 28;
-    --info: 14 165 233;
-    --info-soft: 236 248 255;
+    --accent-soft: 238 243 253;
+    --accent-text: 30 64 175;
+    --success: 4 135 95;
+    --success-soft: 232 246 239;
+    --success-text: 4 108 78;
+    --warning: 217 119 6;
+    --warning-soft: 253 245 230;
+    --warning-text: 161 72 8;
+    --danger: 220 38 38;
+    --danger-soft: 253 238 238;
+    --danger-text: 175 28 28;
+    --info: 2 132 199;
+    --info-soft: 236 246 253;
     --info-text: 3 105 161;
   }
 
   :root[data-theme='dark'] {
     color-scheme: dark;
-    /* Deep clinical navy */
-    --canvas: 7 12 23;
-    --panel: 12 19 34;
-    --subtle: 20 30 50;
-    --line: 29 41 64;
-    --line-strong: 48 64 94;
-    --fg: 241 245 249;
-    --fg-2: 203 213 225;
-    --muted: 148 163 184;
-    --faint: 100 116 139;
-    --accent: 59 130 246;
-    --accent-2: 52 211 153;
+    --canvas: 10 12 17;
+    --panel: 16 19 26;
+    --subtle: 24 28 37;
+    --line: 34 39 50;
+    --line-strong: 52 59 74;
+    --fg: 238 241 245;
+    --fg-2: 200 206 216;
+    --muted: 142 151 166;
+    --faint: 99 108 124;
+    --accent: 91 141 245;
+    --accent-2: 52 199 140;
     --accent-fg: 255 255 255;
-    --accent-soft: 19 37 77;
-    --accent-text: 147 197 253;
-    --success: 52 211 153;
-    --success-soft: 6 46 36;
-    --success-text: 110 231 183;
-    --warning: 251 191 36;
-    --warning-soft: 66 32 6;
-    --warning-text: 252 211 77;
-    --danger: 248 113 113;
-    --danger-soft: 69 10 10;
-    --danger-text: 252 165 165;
-    --info: 56 189 248;
-    --info-soft: 8 47 73;
-    --info-text: 125 211 252;
+    --accent-soft: 22 32 58;
+    --accent-text: 150 184 252;
+    --success: 52 199 140;
+    --success-soft: 12 40 31;
+    --success-text: 110 225 175;
+    --warning: 245 170 50;
+    --warning-soft: 52 33 10;
+    --warning-text: 250 204 120;
+    --danger: 244 105 105;
+    --danger-soft: 58 18 20;
+    --danger-text: 250 165 165;
+    --info: 72 182 240;
+    --info-soft: 10 40 60;
+    --info-text: 140 210 250;
   }
 
   html {
@@ -128,7 +126,7 @@
     @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-subtle px-1 font-mono text-[10.5px] text-muted;
   }
   .skeleton {
-    background: linear-gradient(90deg, rgb(var(--subtle)) 0%, rgb(var(--line)) 40%, rgb(var(--subtle)) 80%);
+    background: linear-gradient(90deg, rgb(var(--subtle)) 0%, rgb(var(--line) / 0.7) 40%, rgb(var(--subtle)) 80%);
     background-size: 200% 100%;
     @apply animate-shimmer rounded;
   }
@@ -138,26 +136,65 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  /* Glass surface for floating chrome (sidebar, top bar, popovers) */
-  .glass {
-    @apply border border-line/80 bg-panel/75 backdrop-blur-xl;
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(15 23 42 / 0.18);
+  /* Chrome surface: solid panel with a hairline, slightly translucent for sticky bars */
+  .chrome {
+    @apply border-line bg-panel/90 backdrop-blur-md supports-[backdrop-filter]:bg-panel/80;
   }
-  /* Card that lifts and gains a blue→green edge on hover */
-  .card-hover {
-    @apply transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/30;
+  /* Interactive card: border darkens, no lifting or glow */
+  .card-link {
+    @apply transition-[border-color,background-color] duration-150 hover:border-line-strong;
   }
-  .card-hover:hover {
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 32px -18px rgb(var(--accent) / 0.35);
+  .eyebrow {
+    @apply text-[12px] font-medium uppercase tracking-[0.08em] text-muted;
   }
-  .text-gradient {
-    background-image: linear-gradient(100deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  .display {
+    @apply font-display font-bold tracking-[-0.03em] text-fg;
+  }
+  /* Brand gradient text for a single highlighted phrase */
+  .text-brand {
+    background-image: linear-gradient(95deg, rgb(var(--accent)) 10%, rgb(14 165 233) 55%, rgb(var(--accent-2)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .bg-brand-gradient {
-    background-image: linear-gradient(120deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  .bg-brand {
+    background-image: linear-gradient(120deg, rgb(var(--accent)) 0%, rgb(14 116 220) 45%, rgb(8 145 130) 100%);
+  }
+  /* Soft blue/teal/green light used behind hero and feature sections */
+  .mesh {
+    background-color: rgb(var(--canvas));
+    background-image:
+      radial-gradient(60% 55% at 12% 10%, rgb(var(--accent) / 0.13), transparent 70%),
+      radial-gradient(45% 50% at 88% 18%, rgb(14 165 233 / 0.12), transparent 70%),
+      radial-gradient(50% 60% at 70% 95%, rgb(var(--accent-2) / 0.12), transparent 70%);
+  }
+  /* Repeating medical-cross pattern */
+  .pattern-plus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M13 9h2v4h4v2h-4v4h-2v-4H9v-2h4z' fill='%2394a3b8' fill-opacity='0.28'/%3E%3C/svg%3E");
+  }
+  .pattern-plus-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M13 9h2v4h4v2h-4v4h-2v-4H9v-2h4z' fill='%23ffffff' fill-opacity='0.16'/%3E%3C/svg%3E");
+  }
+  /* Fine film grain to give gradients depth */
+  .noise::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .grid-lines {
+    background-image: linear-gradient(rgb(var(--line-strong) / 0.5) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line-strong) / 0.5) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .grid-lines-light {
+    background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .lift {
+    @apply transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgb(16_24_40/0.35)];
   }
   .dot-grid {
     background-image: radial-gradient(rgb(var(--line-strong) / 0.55) 1px, transparent 1px);
@@ -167,46 +204,6 @@
     background-image: linear-gradient(rgb(var(--line) / 0.6) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line) / 0.6) 1px, transparent 1px);
     background-size: 32px 32px;
   }
-}
-
-/* Ambient app background: soft blue + green light behind the UI */
-.ambient {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  background: rgb(var(--canvas));
-}
-.ambient::before,
-.ambient::after {
-  content: '';
-  position: absolute;
-  width: 46vw;
-  height: 46vw;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.16;
-  animation: drift 26s ease-in-out infinite alternate;
-}
-.ambient::before {
-  top: -14vw;
-  left: -8vw;
-  background: rgb(var(--accent));
-}
-.ambient::after {
-  bottom: -18vw;
-  right: -10vw;
-  background: rgb(var(--accent-2));
-  animation-delay: -9s;
-}
-:root[data-theme='dark'] .ambient::before,
-:root[data-theme='dark'] .ambient::after {
-  opacity: 0.12;
-}
-@keyframes drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(6vw, 4vw, 0) scale(1.12); }
 }
 
 @media (prefers-reduced-motion: reduce) {
