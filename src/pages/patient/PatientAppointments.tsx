@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarX2, ChevronRight, Search } from 'lucide-react';
+import { CalendarX2, ChevronRight, Search, CalendarDays as CalendarDaysIcon } from 'lucide-react';
 import { usePatientAppointments } from '../../hooks/usePatientAppointments';
 import { formatDate, formatTime } from '../../lib/dates';
 import { formatCurrency } from '../../lib/format';
@@ -30,7 +30,7 @@ export default function PatientAppointments() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader icon={CalendarDaysIcon}
         title="Appointments"
         description="All your visits in one place. Select an appointment for details and actions."
         actions={

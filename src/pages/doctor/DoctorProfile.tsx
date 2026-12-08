@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { ExternalLink, LocateFixed } from 'lucide-react';
+import { ExternalLink, LocateFixed, Settings as SettingsIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -131,7 +131,7 @@ export default function DoctorProfile() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader icon={SettingsIcon}
         title="Settings"
         description="Everything here appears on your public profile."
         actions={

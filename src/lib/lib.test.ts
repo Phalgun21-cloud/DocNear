@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, ageFromDob, dayOfWeek, formatTime, isPastInTimeZone, nextDates, todayInTimeZone } from './dates';
+import { addDays, ageFromDob, dayOfWeek, daysBetween, formatTime, isPastInTimeZone, nextDates, relativeDay, todayInTimeZone } from './dates';
 import { distanceKm, formatDistance, mapsUrl } from './geo';
 import { rankDoctors, sanitizeSearch } from './search';
 import { validateEmail, validateIntegerRange, validateMoney, validateName, validatePassword, validatePhone } from './validation';
@@ -220,5 +220,16 @@ describe('analytics', () => {
     expect(showUpRate(items, '2026-12-04')).toBe(67);
     expect(showUpRate([], '2026-12-04')).toBeNull();
     expect(acceptanceRate(items)).toBe(75);
+  });
+});
+
+describe('relativeDay', () => {
+  it('describes dates relative to today, across month ends', () => {
+    expect(relativeDay('2026-12-07', '2026-12-07')).toBe('Today');
+    expect(relativeDay('2026-12-08', '2026-12-07')).toBe('Tomorrow');
+    expect(relativeDay('2026-12-06', '2026-12-07')).toBe('Yesterday');
+    expect(relativeDay('2027-01-02', '2026-12-30')).toBe('In 3 days');
+    expect(relativeDay('2026-11-30', '2026-12-05')).toBe('5 days ago');
+    expect(daysBetween('2026-03-01', '2026-03-31')).toBe(30);
   });
 });

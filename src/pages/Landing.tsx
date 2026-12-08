@@ -174,50 +174,43 @@ function Hero() {
   const stat = (v: number | string | null | undefined) => (v === null || v === undefined ? '—' : v);
 
   return (
-    <SpotlightArea className="mesh noise relative -mt-16 overflow-hidden pt-16" size={640}>
-      <Aurora />
-      <GridBeams />
-      <FloatingSymbols />
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-32 pt-12 sm:px-6 lg:grid-cols-[1.12fr_1fr] lg:gap-14 lg:px-8 lg:pb-40 lg:pt-16">
+    <section className="relative border-b border-line">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
         <div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
             <Eyebrow>Appointment booking for patients and independent clinics</Eyebrow>
           </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease }} className="display mt-6 text-[40px] leading-[1.06] [text-wrap:balance] sm:text-[50px] lg:text-[54px]">
-            See a doctor <span className="text-brand">without the phone queue.</span>
+          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease }} className="display mt-5 text-[34px] leading-[1.08] [text-wrap:balance] sm:text-[42px] lg:text-[46px]">
+            See a doctor <span className="text-accent-text">without the phone queue.</span>
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease }} className="mt-6 max-w-xl text-[17px] leading-[1.7] text-muted">
-            DocNear lets doctors publish the hours they actually work, so patients can request a time that is genuinely free. The doctor confirms it, and both of you can follow the appointment from request to visit.
+          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease }} className="mt-5 max-w-lg text-[15.5px] leading-[1.7] text-muted">
+            Doctors publish the hours they actually work, so you request a time that is genuinely free. The doctor confirms it, and you can follow the appointment from request to visit.
           </motion.p>
 
-          <motion.ul initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.18, ease }} className="mt-8 space-y-4">
+          <motion.ul initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.18, ease }} className="mt-7 space-y-3.5">
             {HERO_POINTS.map((p) => (
-              <li key={p.t} className="group flex gap-3.5">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-panel text-accent shadow-xs ring-1 ring-line transition-colors group-hover:bg-accent group-hover:text-white group-hover:ring-accent">
-                  <p.icon className="h-[18px] w-[18px]" />
+              <li key={p.t} className="flex gap-3">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+                  <p.icon className="h-4 w-4" />
                 </span>
                 <span>
-                  <span className="block text-[15px] font-semibold text-fg">{p.t}</span>
-                  <span className="block text-[14px] leading-relaxed text-muted">{p.d}</span>
+                  <span className="block text-[14px] font-semibold text-fg">{p.t}</span>
+                  <span className="block text-[13.5px] leading-relaxed text-muted">{p.d}</span>
                 </span>
               </li>
             ))}
           </motion.ul>
 
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.26, ease }} className="mt-9 flex flex-wrap items-center gap-3">
-            <Link
-              to="/signup"
-              className="bg-brand group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-xl px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgb(29_78_216/0.9)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
-            >
-              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" aria-hidden />
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.26, ease }} className="mt-8 flex flex-wrap items-center gap-3">
+            <Link to="/signup" className="group inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-[14.5px] font-semibold text-accent-fg shadow-[0_10px_24px_-12px_rgb(29_78_216/0.8)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-accent/90">
               Create free account
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <Link to="/login" className="inline-flex h-12 items-center rounded-xl border border-line bg-panel/80 px-5 text-[15px] font-semibold text-fg backdrop-blur transition-colors hover:border-line-strong hover:bg-panel">
+            <Link to="/login" className="inline-flex h-11 items-center rounded-xl border border-line bg-panel px-5 text-[14.5px] font-semibold text-fg transition-colors hover:border-line-strong hover:bg-subtle">
               Sign in
             </Link>
           </motion.div>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.34 }} className="mt-4 text-[13.5px] text-muted">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.34 }} className="mt-4 text-[13px] text-muted">
             Are you a doctor?{' '}
             <Link to="/signup/doctor" className="font-semibold text-accent-text hover:underline">
               List your practice for free
@@ -226,12 +219,8 @@ function Hero() {
         </div>
 
         {/* At a glance */}
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease }} className="relative mx-auto w-full max-w-[480px]">
-          <div className="absolute -inset-5 animate-spin-slow rounded-[44px] border-2 border-dashed border-accent/15" aria-hidden />
-          <div className="bg-brand absolute -right-5 -top-5 h-36 w-36 rounded-[36px] opacity-90" aria-hidden />
-          <div className="absolute -bottom-6 -left-6 h-32 w-32 rounded-full bg-accent-2/20" aria-hidden />
-
-          <div className="relative overflow-hidden rounded-[28px] border border-line bg-panel/95 shadow-[0_40px_80px_-40px_rgb(16_24_40/0.5)] backdrop-blur">
+        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease }} className="relative mx-auto w-full max-w-[440px]">
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-panel shadow-[0_30px_60px_-36px_rgb(16_24_40/0.45)]">
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <p className="font-display text-[15px] font-bold text-fg">DocNear at a glance</p>
               <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
@@ -250,7 +239,7 @@ function Hero() {
                 { k: 'Specialties', v: stat(specializations.length || null) },
               ].map((x) => (
                 <div key={x.k} className="px-4 py-5 text-center">
-                  <dd className="font-display text-[28px] font-bold leading-none tracking-tight text-fg">{x.v}</dd>
+                  <dd className="font-display text-[24px] font-bold leading-none tracking-tight text-fg">{x.v}</dd>
                   <dt className="mt-1.5 text-[12px] text-muted">{x.k}</dt>
                 </div>
               ))}
@@ -284,8 +273,7 @@ function Hero() {
           </div>
         </motion.div>
       </div>
-      <Waves className="bottom-0" />
-    </SpotlightArea>
+    </section>
   );
 }
 

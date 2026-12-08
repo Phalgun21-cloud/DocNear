@@ -50,15 +50,11 @@ export function AppLayout() {
       </a>
       <Sidebar />
       <div className={cn('relative flex min-h-screen flex-col transition-[padding] duration-300 ease-out', sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-60')}>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden>
-          <div className="mesh absolute inset-0" />
-          <div className="dot-grid absolute inset-0 opacity-40" />
-        </div>
         <Topbar />
-        <main id="main" className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main" className="relative mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <AnimatedOutlet />
         </main>
-        <footer className="mx-auto flex w-full max-w-6xl flex-col gap-1 border-t border-line px-4 py-5 text-xs text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+        <footer className="mx-auto flex w-full max-w-7xl flex-col gap-1 border-t border-line px-4 py-5 text-xs text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} DocNear. Arranges appointments; does not provide medical advice.</span>
           <span>For urgent care, call your local emergency number.</span>
         </footer>

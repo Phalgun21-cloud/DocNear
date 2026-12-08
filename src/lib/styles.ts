@@ -55,8 +55,20 @@ export const panningGradient = {
   backgroundSize: '300% 300%',
 } as const;
 
-/** Light-on-gradient button styles for use inside DashboardHero. */
+/** Light-on-dark button styles for dashboard headers. */
 export const heroButton = {
   primary: 'inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-blue-700 shadow-lg transition-transform hover:-translate-y-0.5',
   ghost: 'inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10',
 } as const;
+
+/** Colour shades for dashboard statistics (light and dark). */
+export type Tone = 'indigo' | 'teal' | 'amber' | 'rose' | 'sky' | 'violet' | 'slate';
+export const TONES: Record<Tone, { soft: string; border: string; solid: string; text: string; dot: string }> = {
+  indigo: { soft: 'bg-indigo-50 dark:bg-indigo-500/10', border: 'border-indigo-100 dark:border-indigo-400/15', solid: 'bg-indigo-500', text: 'text-indigo-600 dark:text-indigo-300', dot: 'bg-indigo-500' },
+  teal: { soft: 'bg-teal-50 dark:bg-teal-500/10', border: 'border-teal-100 dark:border-teal-400/15', solid: 'bg-teal-500', text: 'text-teal-600 dark:text-teal-300', dot: 'bg-teal-500' },
+  amber: { soft: 'bg-amber-50 dark:bg-amber-500/10', border: 'border-amber-100 dark:border-amber-400/15', solid: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-300', dot: 'bg-amber-500' },
+  rose: { soft: 'bg-rose-50 dark:bg-rose-500/10', border: 'border-rose-100 dark:border-rose-400/15', solid: 'bg-rose-500', text: 'text-rose-600 dark:text-rose-300', dot: 'bg-rose-500' },
+  sky: { soft: 'bg-sky-50 dark:bg-sky-500/10', border: 'border-sky-100 dark:border-sky-400/15', solid: 'bg-sky-500', text: 'text-sky-600 dark:text-sky-300', dot: 'bg-sky-500' },
+  violet: { soft: 'bg-violet-50 dark:bg-violet-500/10', border: 'border-violet-100 dark:border-violet-400/15', solid: 'bg-violet-500', text: 'text-violet-600 dark:text-violet-300', dot: 'bg-violet-500' },
+  slate: { soft: 'bg-slate-100 dark:bg-slate-500/10', border: 'border-slate-200 dark:border-slate-400/15', solid: 'bg-slate-400', text: 'text-slate-600 dark:text-slate-300', dot: 'bg-slate-400 dark:bg-slate-500' },
+};

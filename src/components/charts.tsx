@@ -265,7 +265,7 @@ export interface DonutSlice {
   tone: ChartTone;
 }
 
-export function Donut({ data, size = 148, thickness = 16, centerLabel = 'Total' }: { data: DonutSlice[]; size?: number; thickness?: number; centerLabel?: string }) {
+export function Donut({ data, size = 148, thickness = 16, centerLabel = 'Total', layout = 'column' }: { data: DonutSlice[]; size?: number; thickness?: number; centerLabel?: string; layout?: 'column' | 'row' }) {
   const [hover, setHover] = useState<number | null>(null);
   const total = data.reduce((a, d) => a + d.value, 0);
   const r = (size - thickness) / 2;
@@ -275,7 +275,7 @@ export function Donut({ data, size = 148, thickness = 16, centerLabel = 'Total' 
   const shown = hover !== null ? data[hover] : null;
 
   return (
-    <div className="flex flex-col items-center gap-5">
+    <div className={cn('flex items-center gap-5', layout === 'row' ? 'flex-row' : 'flex-col')}>
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90" style={{ width: size, height: size }} role="img" aria-label="Status breakdown">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--subtle))" strokeWidth={thickness} />
@@ -307,7 +307,7 @@ export function Donut({ data, size = 148, thickness = 16, centerLabel = 'Total' 
             })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-2xl font-semibold tabular-nums tracking-tight text-fg">{shown ? shown.value : <CountUp value={total} />}</span>
+          <span className={cn('font-display font-bold tabular-nums tracking-tight text-fg', size < 120 ? 'text-xl' : 'text-2xl')}>{shown ? shown.value : <CountUp value={total} />}</span>
           <span className="text-[11px] text-muted">{shown ? shown.name : centerLabel}</span>
         </div>
       </div>

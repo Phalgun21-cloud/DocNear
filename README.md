@@ -49,7 +49,7 @@ Requirements: Node 20+, and Docker Desktop for the local Supabase stack.
 npm install
 npx supabase start          # starts Postgres/Auth/API, applies migrations + seed
 cp .env.example .env        # paste the API URL + anon key printed by the command above
-npm run dev                 # http://localhost:3000
+npm run dev                 # http://localhost:5173
 ```
 
 Optional AI assistant locally:

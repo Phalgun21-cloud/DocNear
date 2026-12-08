@@ -1,3 +1,4 @@
+import { Settings as SettingsIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -69,7 +70,7 @@ export default function PatientProfile() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" description="Manage your personal details and account security." />
+      <PageHeader icon={SettingsIcon} title="Settings" description="Manage your personal details and account security." />
 
       <div className="flex items-center gap-4 rounded-lg border border-line bg-panel p-4 shadow-xs">
         <Avatar name={user.profile.full_name} size="lg" />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Copy, Globe } from 'lucide-react';
+import { Copy, Globe, Clock as ClockIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -124,7 +124,7 @@ export default function DoctorSchedule() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader icon={ClockIcon}
         title="Working hours"
         description={
           <span className="inline-flex items-center gap-1.5">

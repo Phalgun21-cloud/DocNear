@@ -113,5 +113,37 @@ begin
     ('33333333-3333-4333-8333-000000000003', '11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000001', 5, 'Friendly and efficient. Highly recommend.'),
     ('33333333-3333-4333-8333-000000000004', '11111111-1111-4111-8111-000000000002', '22222222-2222-4222-8222-000000000002', 4, 'Rash cleared up within a week.')
   on conflict (appointment_id) do nothing;
+
+  -- A third patient and live, upcoming activity so dashboards have something to show
+  perform pg_temp.create_demo_user(
+    '22222222-2222-4222-8222-000000000003', 'maria.garcia@docnear.com',
+    '{"user_type":"patient","full_name":"Maria Garcia","phone":"+1 (555) 020-0003","date_of_birth":"1979-06-25","gender":"female"}'::jsonb
+  );
+
+  insert into public.appointments (id, patient_id, doctor_id, appointment_date, appointment_time, status, symptoms, otp_verified, doctor_notes)
+  values
+    ('33333333-3333-4333-8333-000000000005', '22222222-2222-4222-8222-000000000003', '11111111-1111-4111-8111-000000000001', current_date - 3, '15:00', 'completed', 'Palpitations when lying down', true, 'Holter monitor ordered. Reduce caffeine.'),
+    ('33333333-3333-4333-8333-000000000006', '22222222-2222-4222-8222-000000000003', '11111111-1111-4111-8111-000000000002', current_date - 6, '10:00', 'completed', 'Dry patches on both hands', true, 'Mild eczema. Emollient twice daily.'),
+    ('33333333-3333-4333-8333-000000000007', '22222222-2222-4222-8222-000000000001', '11111111-1111-4111-8111-000000000001', current_date + 1, '10:30', 'confirmed', 'Follow-up on stress test results', false, null),
+    ('33333333-3333-4333-8333-000000000008', '22222222-2222-4222-8222-000000000002', '11111111-1111-4111-8111-000000000001', current_date + 2, '11:00', 'confirmed', 'Blood pressure medication review', false, null),
+    ('33333333-3333-4333-8333-000000000009', '22222222-2222-4222-8222-000000000003', '11111111-1111-4111-8111-000000000001', current_date + 2, '09:30', 'pending', 'Shortness of breath when climbing stairs', false, null),
+    ('33333333-3333-4333-8333-000000000010', '22222222-2222-4222-8222-000000000002', '11111111-1111-4111-8111-000000000001', current_date + 4, '14:00', 'pending', 'Second opinion on cholesterol results', false, null),
+    ('33333333-3333-4333-8333-000000000011', '22222222-2222-4222-8222-000000000001', '11111111-1111-4111-8111-000000000005', current_date + 3, '11:30', 'pending', 'Persistent cough for two weeks', false, null)
+  on conflict (id) do nothing;
+
+  insert into public.appointment_otps (appointment_id, otp)
+  values
+    ('33333333-3333-4333-8333-000000000007', '482915'),
+    ('33333333-3333-4333-8333-000000000008', '730264'),
+    ('33333333-3333-4333-8333-000000000009', '159307'),
+    ('33333333-3333-4333-8333-000000000010', '864521'),
+    ('33333333-3333-4333-8333-000000000011', '275148')
+  on conflict (appointment_id) do nothing;
+
+  insert into public.reviews (appointment_id, doctor_id, patient_id, rating, comment)
+  values
+    ('33333333-3333-4333-8333-000000000005', '11111111-1111-4111-8111-000000000001', '22222222-2222-4222-8222-000000000003', 5, 'Took my worries seriously and had a clear plan.'),
+    ('33333333-3333-4333-8333-000000000006', '11111111-1111-4111-8111-000000000002', '22222222-2222-4222-8222-000000000003', 5, 'Quick, kind and the cream worked.')
+  on conflict (appointment_id) do nothing;
 end;
 $$;

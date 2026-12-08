@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronRight, Inbox, Search, X } from 'lucide-react';
+import { Check, ChevronRight, Inbox, Search, X, CalendarDays as CalendarDaysIcon } from 'lucide-react';
 import { useDoctorAppointments } from '../../hooks/useDoctorAppointments';
 import { formatDate, formatTime, isPastInTimeZone } from '../../lib/dates';
 import { patientMeta } from '../../lib/appointments';
@@ -30,7 +30,7 @@ export default function DoctorAppointments() {
 
   return (
     <div>
-      <PageHeader title="Appointments" description="Requests, confirmed visits and history. Select a row for details, visit completion and cancellation." />
+      <PageHeader icon={CalendarDaysIcon} title="Appointments" description="Requests, confirmed visits and history. Select a row for details, visit completion and cancellation." />
       {error && (
         <div className="mb-4">
           <Alert>{error}</Alert>

@@ -31,57 +31,67 @@ function PublicHeader() {
   }, []);
 
   return (
-    <header className={cn('sticky top-0 z-40 border-b transition-colors duration-200', scrolled || open ? 'chrome' : 'border-transparent bg-transparent')}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:px-6 lg:px-8">
-        <Logo />
-        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
-          {NAV.map((n) =>
-            n.to.includes('#') ? (
-              <Link key={n.to} to={n.to} className="rounded-md px-3 py-1.5 text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle hover:text-fg">
-                {n.label}
-              </Link>
-            ) : (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => cn('rounded-md px-3 py-1.5 text-[13.5px] font-medium transition-colors hover:bg-subtle hover:text-fg', isActive ? 'text-fg' : 'text-fg-2')}>
-                {n.label}
-              </NavLink>
-            ),
-          )}
-        </nav>
-        <div className="ml-auto flex items-center gap-1.5">
-          <IconButton label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </IconButton>
-          <ButtonLink to="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
-            Sign in
-          </ButtonLink>
-          <ButtonLink to="/signup" size="sm" className="hidden sm:inline-flex">
-            Create account
-          </ButtonLink>
-          <IconButton label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)} className="md:hidden">
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </IconButton>
-        </div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-line md:hidden">
-            <nav className="space-y-1 px-4 py-3" aria-label="Mobile">
-              {NAV.map((n) => (
-                <Link key={n.to} to={n.to} className="block rounded-md px-3 py-2 text-[14px] font-medium text-fg-2 hover:bg-subtle hover:text-fg">
+    <div className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className={cn(
+          'mx-auto rounded-2xl border bg-panel/85 backdrop-blur-xl transition-[max-width,box-shadow,border-color] duration-300 ease-out',
+          scrolled || open ? 'max-w-5xl border-line shadow-[0_18px_40px_-22px_rgb(16_24_40/0.45)]' : 'max-w-6xl border-line/70 shadow-[0_8px_24px_-18px_rgb(16_24_40/0.35)]',
+        )}
+      >
+        <div className="flex h-14 items-center gap-6 pl-4 pr-2.5 sm:pl-5">
+          <Logo />
+          <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
+            {NAV.map((n) =>
+              n.to.includes('#') ? (
+                <Link key={n.to} to={n.to} className="rounded-lg px-3 py-1.5 text-[13.5px] font-medium text-fg-2 transition-colors hover:bg-subtle hover:text-fg">
                   {n.label}
                 </Link>
-              ))}
-              <div className="grid grid-cols-2 gap-2 pt-2">
-                <ButtonLink to="/login" variant="secondary">
-                  Sign in
-                </ButtonLink>
-                <ButtonLink to="/signup">Create account</ButtonLink>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+              ) : (
+                <NavLink key={n.to} to={n.to} className={({ isActive }) => cn('rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors hover:bg-subtle hover:text-fg', isActive ? 'bg-subtle text-fg' : 'text-fg-2')}>
+                  {n.label}
+                </NavLink>
+              ),
+            )}
+          </nav>
+          <div className="ml-auto flex items-center gap-1.5">
+            <IconButton label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </IconButton>
+            <ButtonLink to="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+              Sign in
+            </ButtonLink>
+            <ButtonLink to="/signup" size="sm" className="hidden rounded-lg sm:inline-flex">
+              Create account
+            </ButtonLink>
+            <IconButton label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)} className="md:hidden">
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </IconButton>
+          </div>
+        </div>
+        <AnimatePresence>
+          {open && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-line md:hidden">
+              <nav className="space-y-1 p-3" aria-label="Mobile">
+                {NAV.map((n) => (
+                  <Link key={n.to} to={n.to} className="block rounded-lg px-3 py-2 text-[14px] font-medium text-fg-2 hover:bg-subtle hover:text-fg">
+                    {n.label}
+                  </Link>
+                ))}
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <ButtonLink to="/login" variant="secondary">
+                    Sign in
+                  </ButtonLink>
+                  <ButtonLink to="/signup">Create account</ButtonLink>
+                </div>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </div>
   );
 }
 

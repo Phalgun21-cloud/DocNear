@@ -5,7 +5,7 @@
       "name": "docnear-web",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
-      "port": 3000,
+      "port": 5173,
       "autoPort": false
     }
   ]

@@ -84,6 +84,20 @@ export function formatTime(time: string): string {
   }).format(new Date(Date.UTC(2000, 0, 1, h, m)));
 }
 
+/** Whole days from `today` to `date` (negative for the past). */
+export function daysBetween(today: string, date: string): number {
+  return Math.round((parse(date).getTime() - parse(today).getTime()) / 86_400_000);
+}
+
+/** "Today", "Tomorrow", "In 3 days", "Yesterday", "5 days ago". */
+export function relativeDay(date: string, today: string): string {
+  const d = daysBetween(today, date);
+  if (d === 0) return 'Today';
+  if (d === 1) return 'Tomorrow';
+  if (d === -1) return 'Yesterday';
+  return d > 0 ? `In ${d} days` : `${-d} days ago`;
+}
+
 export function browserTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';

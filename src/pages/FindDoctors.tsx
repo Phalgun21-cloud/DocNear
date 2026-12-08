@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, ChevronRight, ExternalLink, LayoutGrid, List, LocateFixed, Search, SearchX, Star, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink, LayoutGrid, List, LocateFixed, Search, SearchX, Star, X, Stethoscope as StethoscopeIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { formatDistance, getCurrentPosition, type LatLng } from '../lib/geo';
 import { rankDoctors, sanitizeSearch, type SortKey } from '../lib/search';
@@ -139,7 +139,7 @@ export default function FindDoctors() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader icon={StethoscopeIcon}
         title={activeSpec ? `${activeSpec.name}s` : 'Find doctors'}
         description={activeSpec?.description ?? 'Browse every doctor on DocNear. Filter, sort and book an open slot.'}
         actions={

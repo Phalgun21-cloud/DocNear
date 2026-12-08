@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { animate, motion, useInView, useReducedMotion } from 'motion/react';
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, type LucideIcon } from 'lucide-react';
 import { cn } from '../lib/styles';
 
 /* -------------------------------- Count up -------------------------------- */
@@ -118,16 +118,23 @@ export function Segmented<T extends string>({
 }
 
 /* ------------------------------- Page header ------------------------------ */
-export function PageHeader({ title, description, actions, breadcrumb }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; breadcrumb?: ReactNode }) {
+export function PageHeader({ title, description, actions, breadcrumb, icon: Icon }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; breadcrumb?: ReactNode; icon?: LucideIcon }) {
   return (
-    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        {breadcrumb && <div className="mb-2 text-xs text-muted">{breadcrumb}</div>}
-        <h1 className="font-display text-[22px] font-bold tracking-tight text-fg sm:text-[26px]">{title}</h1>
-        {description && <p className="mt-1 text-[13.5px] text-muted">{description}</p>}
+    <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex min-w-0 items-center gap-4">
+        {Icon && (
+          <span className="bg-brand relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_12px_24px_-12px_rgb(37_99_235/0.9)]">
+            <Icon className="h-5 w-5" />
+          </span>
+        )}
+        <div className="min-w-0">
+          {breadcrumb && <div className="mb-1 text-xs text-muted">{breadcrumb}</div>}
+          <h1 className="font-display text-[24px] font-bold tracking-tight text-fg sm:text-[28px]">{title}</h1>
+          {description && <p className="mt-0.5 text-[13.5px] text-muted">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </header>
+    </motion.header>
   );
 }
 
@@ -159,10 +166,11 @@ export interface BarDatum {
 }
 
 /** Small stacked bar chart (SVG, no dependencies). */
-export function BarChart({ data, series, height = 180 }: { data: BarDatum[]; series: { name: string; className: string }[]; height?: number }) {
+export function BarChart({ data, series, height = 180, hideLegend }: { data: BarDatum[]; series: { name: string; className: string }[]; height?: number; hideLegend?: boolean }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...data.map((d) => d.values.reduce((a, b) => a + b, 0)));
   const ticks = Array.from(new Set([0, Math.ceil(max / 2), max]));
+  const labelEvery = data.length > 14 ? Math.ceil(data.length / 8) : 1;
 
   return (
     <div className="relative">
@@ -183,7 +191,7 @@ export function BarChart({ data, series, height = 180 }: { data: BarDatum[]; ser
               const total = d.values.reduce((a, b) => a + b, 0);
               return (
                 <div key={d.label + i} className="group relative flex h-full flex-1 flex-col items-center justify-end" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-                  <div className="flex w-full max-w-[28px] flex-col-reverse overflow-hidden rounded-t" style={{ height: `${(total / max) * 100}%` }}>
+                  <div className="flex w-full max-w-[28px] flex-col-reverse overflow-hidden rounded-t-md transition-opacity group-hover:opacity-90" style={{ height: `${(total / max) * 100}%` }}>
                     {d.values.map((v, s) =>
                       v > 0 ? (
                         <motion.div
@@ -196,8 +204,10 @@ export function BarChart({ data, series, height = 180 }: { data: BarDatum[]; ser
                       ) : null,
                     )}
                   </div>
-                  {total === 0 && <div className="h-0.5 w-full max-w-[28px] rounded bg-line" />}
-                  <span className={cn('absolute -bottom-0.5 translate-y-full text-[10.5px] tabular-nums', hover === i ? 'text-fg' : 'text-faint', i % 2 === 1 && 'hidden sm:block')}>{d.label}</span>
+                  {total === 0 && <div className="h-1 w-full max-w-[28px] rounded-full bg-subtle" />}
+                  {(labelEvery === 1 || i % labelEvery === 0) && (
+                    <span className={cn('absolute -bottom-0.5 translate-y-full whitespace-nowrap text-[10.5px] tabular-nums', hover === i ? 'text-fg' : 'text-faint', labelEvery === 1 && i % 2 === 1 && 'hidden sm:block')}>{d.label}</span>
+                  )}
                   {hover === i && (
                     <div className="pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs shadow-pop">
                       <p className="font-medium text-fg">{d.sub ?? d.label}</p>
@@ -214,7 +224,7 @@ export function BarChart({ data, series, height = 180 }: { data: BarDatum[]; ser
           </div>
         </div>
       </div>
-      <div className="mt-3 flex gap-4 pl-8 text-xs text-muted">
+      <div className={cn('mt-3 gap-4 pl-8 text-xs text-muted', hideLegend ? 'hidden' : 'flex')}>
         {series.map((s) => (
           <span key={s.name} className="flex items-center gap-1.5">
             <span className={cn('h-2.5 w-2.5 rounded-sm', s.className)} /> {s.name}
